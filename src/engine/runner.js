@@ -45,6 +45,11 @@ export class RunnerEngine {
     this.invulnTimer = 0;
     this.finishSpinTimer = 0;
     this.celebrateTimer = 0;
+    this.celebrateDuration = 1.45;
+    this.jumpElapsed = 0;
+    this.jumpDuration = (2 * JUMP_VEL) / GRAVITY;
+    this.jumpDir = 1;
+    this.landSquash = 0;
     this.difficultySpeedMult = 1.0;
     this.difficultyDensityMult = 1.0;
 
@@ -153,6 +158,11 @@ export class RunnerEngine {
     this.difficultySpeedMult = difficultyMeta?.speedMult || 1.0;
     this.difficultyDensityMult = difficultyMeta?.densityMult || 1.0;
     this.celebrateTimer = 0;
+    this.celebrateDuration = 1.45;
+    this.jumpElapsed = 0;
+    this.jumpDuration = (2 * JUMP_VEL) / GRAVITY;
+    this.jumpDir = 1;
+    this.landSquash = 0;
 
     this.lane = 0;
     this.visualX = 0;
@@ -269,12 +279,15 @@ export class RunnerEngine {
     this.lastTime = performance.now();
   }
 
-  triggerCelebrationPose(duration = 1.8) {
+  triggerCelebrationPose(duration = 1.45) {
+    this.celebrateDuration = duration;
     this.celebrateTimer = duration;
-    this.invulnTimer = Math.max(this.invulnTimer, duration + 0.4);
-    this._spawnPopup('만세!! 최고예요!', '#FFE066');
+    this.jumpDir = -this.jumpDir;
+    this.invulnTimer = Math.max(this.invulnTimer, duration + 0.45);
+    this._spawnPopup('스핀 점프 액션!! 최고야!', '#FFE066');
     const pp = this._project(this.visualX, this.y, PLAYER_Z);
-    this._spawnBurst(pp.x, pp.y - 52, '#FFE066', 14);
+    this._spawnBurst(pp.x, pp.y - 56, '#FFE066', 18);
+    this.spawnJumpEffect(this.avatar?.jumpEffect || 'none', pp.x, pp.y - 12);
   }
 
   addBonusPoints(amount, label = null) {
@@ -308,6 +321,9 @@ export class RunnerEngine {
     const groundY = this._getSupportHeight();
     if (this.y <= groundY + 0.14) {
       this.vy = JUMP_VEL;
+      this.jumpElapsed = 0.001;
+      this.jumpDir = -this.jumpDir;
+      this.landSquash = 0;
       this.slideTimer = 0;
       playJump();
       const pp = this._project(this.visualX, this.y, PLAYER_Z);
@@ -605,7 +621,14 @@ export class RunnerEngine {
       this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     }
     if (this.celebrateTimer > 0) {
+      const prevC = this.celebrateTimer;
       this.celebrateTimer = Math.max(0, this.celebrateTimer - dt);
+      if (prevC > 0 && this.celebrateTimer === 0) {
+        this.landSquash = 1.0;
+      }
+    }
+    if (this.landSquash > 0) {
+      this.landSquash = Math.max(0, this.landSquash - dt * 5.6);
     }
 
     const speed = WORLD_SPEED_UNITS * this.level.baseSpeed * this.difficultySpeedMult;
@@ -644,16 +667,25 @@ export class RunnerEngine {
 
     // Vertical physics + car roof support
     const supportY = this._getSupportHeight();
+    const wasAirborne = this.y > supportY + 0.06 || this.vy > 0;
     if (this.y > supportY || this.vy > 0) {
       this.vy -= GRAVITY * dt;
       this.y += this.vy * dt;
+      this.jumpElapsed += dt;
       if (this.y <= supportY) {
         this.y = supportY;
         this.vy = 0;
+        this.jumpElapsed = 0;
+        if (wasAirborne) {
+          this.landSquash = 1.0;
+          const lp = this._project(this.visualX, this.y, PLAYER_Z);
+          this._spawnBurst(lp.x, lp.y - 4, '#FFF2C2', 6);
+        }
       }
     } else if (supportY > this.y) {
       this.y = supportY;
       this.vy = 0;
+      this.jumpElapsed = 0;
     }
 
     // Collisions
@@ -838,14 +870,18 @@ export class RunnerEngine {
           bob: Math.abs(Math.sin(this.elapsed * 9)) * -14
         });
       } else {
-        const isJumpingAir = this.y > supportY + 0.25;
-        const jumpLookBack = isJumpingAir && this.y > supportY + 0.55;
+        const isJumpingAir = this.y > supportY + 0.12 || this.vy > 0;
+        const jumpProgress = isJumpingAir ? Math.min(1, this.jumpElapsed / this.jumpDuration) : 0;
+        const celebrateProgress = this.celebrateTimer > 0 ? Math.min(1, 1 - this.celebrateTimer / this.celebrateDuration) : null;
         drawAvatarBack(ctx, pPlayer.x, pPlayer.y - 126 * scale, scale, this.avatar, {
           stride: this.stride,
           sliding: this.slideTimer > 0,
           jumping: isJumpingAir,
-          lookBack: jumpLookBack,
+          jumpProgress,
+          jumpDir: this.jumpDir,
           celebrate: this.celebrateTimer > 0,
+          celebrateProgress,
+          landSquash: this.landSquash,
           time: this.elapsed,
           invulnBlink: this.invulnTimer > 0 && this.celebrateTimer <= 0 && Math.floor(this.invulnTimer * 12) % 2 === 0
         });

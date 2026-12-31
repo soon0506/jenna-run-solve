@@ -512,6 +512,131 @@ export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
   ctx.restore();
 }
 
+function drawFourPointStar(ctx, x, y, r, color, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const ang = (i * Math.PI) / 4;
+    const rad = i % 2 === 0 ? r : r * 0.32;
+    if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+    else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Mario Kart 8 Deluxe style Golden-Rainbow Trick Halo + Kinetic Swirl Ribbons + Star Sparkles!
+function drawMarioKartTrickAura(ctx, p, dir = 1, isSuper = false, time = 0) {
+  // Smooth bell envelope peaking during hero apex (p = 0.14..0.88)
+  const env = Math.max(0, Math.min(1, Math.sin(Math.max(0, Math.min(1, (p - 0.08) / 0.84)) * Math.PI)));
+  if (env <= 0.02) return;
+
+  ctx.save();
+  ctx.translate(0, 44); // Centered behind character torso/head
+
+  // 1) Radiant Golden-Rainbow Trick Halo Ring (Yoshi Mario Kart reference!)
+  const ringR = (isSuper ? 84 : 72) * (0.72 + env * 0.36);
+  ctx.save();
+  ctx.globalAlpha = env * (isSuper ? 0.92 : 0.78);
+  const haloGrad = ctx.createLinearGradient(-ringR, -ringR, ringR, ringR);
+  haloGrad.addColorStop(0, '#FFF8B8');
+  haloGrad.addColorStop(0.32, '#FFD84D');
+  haloGrad.addColorStop(0.65, isSuper ? '#FF8EC7' : '#FFB866');
+  haloGrad.addColorStop(1, isSuper ? '#7CE8FF' : '#94F2C8');
+  ctx.strokeStyle = haloGrad;
+  ctx.lineWidth = (isSuper ? 11 : 8.5) * env;
+  ctx.shadowColor = '#FFE26A';
+  ctx.shadowBlur = isSuper ? 22 : 15;
+  ctx.beginPath();
+  ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Inner bright crisp white-gold core rim
+  ctx.strokeStyle = 'rgba(255, 254, 240, 0.85)';
+  ctx.lineWidth = (isSuper ? 3.5 : 2.5) * env;
+  ctx.beginPath();
+  ctx.arc(0, 0, ringR * 0.96, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 2) Sweeping Kinetic Spin Ribbons (Inkling & Yoshi motion arcs!)
+  const spinSweep = p * Math.PI * 2.4 * dir;
+  for (let i = 0; i < (isSuper ? 3 : 2); i++) {
+    ctx.save();
+    ctx.rotate(spinSweep + i * ((Math.PI * 2) / (isSuper ? 3 : 2)));
+    ctx.globalAlpha = env * 0.82;
+    ctx.strokeStyle = i === 0 ? '#FFE875' : i === 1 ? '#FFFFFF' : '#FF9AD5';
+    ctx.lineWidth = (isSuper ? 7.5 : 5.5) * env;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR * (0.76 + i * 0.14), -0.75, 0.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 3) Crisp 4-point Mario Kart star sparkles orbiting the halo rim!
+  const starCount = isSuper ? 6 : 4;
+  const starCols = ['#FFFCE0', '#FFE066', '#FF9AC8', '#8CE8FF', '#A8F5C8', '#FFD166'];
+  for (let i = 0; i < starCount; i++) {
+    const ang = spinSweep * 0.7 + (i * Math.PI * 2) / starCount;
+    const sr = ringR * (0.98 + Math.sin(time * 8 + i * 1.7) * 0.14);
+    const sx = Math.cos(ang) * sr;
+    const sy = Math.sin(ang) * sr;
+    const size = (isSuper ? 10.5 : 8.0) * env * (0.75 + 0.3 * Math.sin(time * 12 + i));
+    ctx.save();
+    ctx.globalAlpha = env;
+    drawFourPointStar(ctx, sx, sy, size, starCols[i % starCols.length], time * 3 + i);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+// Computes smooth 5-phase Mario Kart 360° Spin-Trick transform from normalized progress p in [0, 1]
+function computeTrickMotion(p, dir = 1, isSuper = false) {
+  const clampP = Math.max(0, Math.min(1, p));
+  // Smooth yaw angle 0 -> 2π with a juicy hero hang-time plateau around π (facing camera!)
+  let yaw = 0;
+  if (clampP < 0.24) {
+    // Fast whip-in: 0 -> π (cubic ease-out)
+    const t = clampP / 0.24;
+    yaw = Math.PI * (1 - Math.pow(1 - t, 2.4));
+  } else if (clampP < 0.74) {
+    // Hero apex hang-time pose facing camera with playful slight float-sway!
+    const t = (clampP - 0.24) / 0.50;
+    yaw = Math.PI + Math.sin(t * Math.PI) * 0.12 * dir;
+  } else {
+    // Snappy whip-out spin completion: π -> 2π (cubic ease-in-out)
+    const t = (clampP - 0.74) / 0.26;
+    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    yaw = Math.PI + Math.PI * ease;
+  }
+
+  // True 3D Y-axis turnaround squash (clamped so silhouette never collapses to 0px)
+  const cosYaw = Math.cos(yaw);
+  const showFront = cosYaw < 0;
+  const turnWidth = Math.max(0.22, Math.abs(cosYaw));
+
+  // Heroic diagonal corkscrew tilt peaking during apex pose (-14° -> +11°)
+  const apexBell = Math.sin(clampP * Math.PI);
+  const tilt = dir * (-0.25 * Math.sin(clampP * Math.PI) + 0.18 * Math.sin(clampP * Math.PI * 2));
+
+  // Launch vertical stretch -> apex camera pop (1.16x / 1.24x) -> crisp landing prep
+  const launchStretch = clampP < 0.14 ? Math.sin((clampP / 0.14) * Math.PI) * 0.14 : 0;
+  const popScale = 1 + apexBell * (isSuper ? 0.24 : 0.15);
+  const sx = turnWidth * popScale * (1 - launchStretch * 0.55);
+  const sy = popScale * (1 + launchStretch);
+
+  // Extra aerial arc lift for quiz super-trick (and subtle extra hang-pop for normal jump)
+  const extraLift = isSuper ? -Math.sin(clampP * Math.PI) * 56 : -apexBell * 12;
+
+  return { showFront, sx, sy, tilt, extraLift, apexBell };
+}
+
 export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   const wig = getCatalogItem('wig', avatar.wig || 'none');
   const outfit = getCatalogItem('outfit', avatar.outfit || 'starter');
@@ -519,9 +644,18 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   const stride = runState.stride || 0;
   const sliding = Boolean(runState.sliding);
   const jumping = Boolean(runState.jumping);
-  const lookBack = Boolean(runState.lookBack || runState.celebrate);
   const celebrate = Boolean(runState.celebrate);
   const blink = Boolean(runState.invulnBlink);
+  const landSquash = runState.landSquash || 0;
+  const jumpDir = runState.jumpDir || 1;
+  const tNow = runState.time || 0;
+
+  // Determine whether a Mario Kart 360° Spin-Trick is active (Quiz Super-Trick OR Aerial Jump Trick)
+  const hasCelebrateTrick = celebrate && typeof runState.celebrateProgress === 'number';
+  const hasJumpTrick = jumping && typeof runState.jumpProgress === 'number' && runState.jumpProgress > 0;
+  const trickActive = hasCelebrateTrick || hasJumpTrick;
+  const trickP = hasCelebrateTrick ? runState.celebrateProgress : hasJumpTrick ? runState.jumpProgress : 0;
+  const isSuper = hasCelebrateTrick;
 
   if (blink) {
     ctx.save();
@@ -535,55 +669,85 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   if (sliding) {
     ctx.translate(0, 34);
     ctx.scale(1.1, 0.66);
+  } else if (landSquash > 0.01 && !trickActive) {
+    // Authentic Nintendo elastic landing cushion anchored at feet (y=+130)!
+    const sq = Math.sin(landSquash * Math.PI * 0.5);
+    ctx.translate(0, 130);
+    ctx.scale(1 + sq * 0.19, 1 - sq * 0.16);
+    ctx.translate(0, -130);
   }
 
   const legL = jumping ? -0.9 : Math.sin(stride);
   const legR = jumping ? -0.9 : -Math.sin(stride);
   const armL = celebrate ? 0 : jumping ? -0.45 : Math.sin(stride) * 0.35;
   const armR = celebrate ? 0 : jumping ? -0.45 : -Math.sin(stride) * 0.35;
-  const bob = jumping ? 0 : Math.abs(Math.cos(stride)) * -4;
+  const bob = jumping || trickActive ? 0 : Math.abs(Math.cos(stride)) * -4;
 
   ctx.translate(0, bob);
 
-  if (lookBack) {
-    // Full-body joyful turn toward camera (ZERO owl-neck! Both body & head face front cleanly!)
-    // - Quiz solved (celebrate): joyful front-facing 만세 with BOTH arms raised & orbiting stars!
-    // - Mid-air jump: joyful front-facing leap with one hand raised like the app icon!
-    const frontArmL = celebrate ? 0 : 0.22;
-    const frontArmR = celebrate ? 0 : -1.55;
-    const hopOffset = celebrate ? Math.abs(Math.sin((runState.time || 0) * 8)) * -10 : 0;
+  if (trickActive) {
+    const m = computeTrickMotion(trickP, jumpDir, isSuper);
 
+    // 1) Draw Mario Kart Golden-Rainbow Trick Halo & Kinetic Ribbons BEHIND character!
     ctx.save();
-    ctx.translate(0, hopOffset);
-    drawBackProps(ctx, acc, 0, false);
-    drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
-    drawNaturalBodyAndOutfit(
-      ctx,
-      outfit,
-      false,
-      { legL, legR, armL: frontArmL, armR: frontArmR, celebrate, time: runState.time || 0, hasBackpack: acc && acc.style === 'backpack' },
-      avatar.customTeeData
-    );
+    ctx.translate(0, m.extraLift);
+    drawMarioKartTrickAura(ctx, trickP, jumpDir, isSuper, tNow);
 
-    ctx.save();
-    ctx.rotate(celebrate ? Math.sin((runState.time || 0) * 9) * 0.08 : -0.05);
-    drawHeadFrontContent(ctx, avatar, { mood: celebrate ? 'excited' : 'happy' });
-    ctx.restore();
+    // 2) Apply true 3D spin turnaround (scaleX), heroic corkscrew tilt & camera pop around body center (y=+48)!
+    ctx.translate(0, 48);
+    ctx.rotate(m.tilt);
+    ctx.scale(m.sx, m.sy);
+    ctx.translate(0, -48);
 
-    if (celebrate) {
-      const t = runState.time || 0;
-      const starCols = ['#FFE066', '#FF9AC8', '#8CE8FF', '#FFFCE0'];
-      for (let i = 0; i < 4; i++) {
-        const ang = t * 5 + (i * Math.PI) / 2;
-        ctx.fillStyle = starCols[i];
+    if (m.showFront) {
+      drawBackProps(ctx, acc, 0, false);
+      drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
+      drawNaturalBodyAndOutfit(
+        ctx,
+        outfit,
+        false,
+        { legL, legR, armL: 0.22, armR: -1.55, celebrate: isSuper, time: tNow, hasBackpack: acc && acc.style === 'backpack' },
+        avatar.customTeeData
+      );
+      drawHeadFrontContent(ctx, avatar, { mood: 'excited' });
+    } else {
+      drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, time: tNow }, avatar.customTeeData);
+      for (const sx of [-1, 1]) {
+        ctx.fillStyle = SKIN_SHADE;
         ctx.beginPath();
-        ctx.arc(Math.cos(ang) * 52, -16 + Math.sin(ang) * 20, 5.2, 0, Math.PI * 2);
+        ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
+      headGrad.addColorStop(0, SKIN_HIGHLIGHT);
+      headGrad.addColorStop(0.64, SKIN);
+      headGrad.addColorStop(1, SKIN_SHADE);
+      ctx.fillStyle = headGrad;
+      ctx.strokeStyle = SKIN_RIM;
+      ctx.lineWidth = 1.1;
+      drawHeadPath(ctx);
+      ctx.fill();
+      ctx.stroke();
+      if (!wig || wig.style === 'bald') {
+        const hg = ctx.createRadialGradient(-12, -21, 2, -10, -20, 14);
+        hg.addColorStop(0, 'rgba(255, 252, 240, 0.72)');
+        hg.addColorStop(1, 'rgba(255, 252, 240, 0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.ellipse(-10, -20, 13, 6.5, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, true);
+      }
+      if (acc && ['flower_crown', 'headband_ribbon', 'cat_ears', 'bunny_ears', 'crown', 'detective_hat', 'ribbon_pin', 'halo'].includes(acc.style)) {
+        drawAccessoryFront(ctx, acc);
+      }
+      drawBackProps(ctx, acc, 0, true);
     }
+
     ctx.restore();
   } else {
-    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, time: runState.time || 0 }, avatar.customTeeData);
+    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, time: tNow }, avatar.customTeeData);
 
     for (const sx of [-1, 1]) {
       ctx.fillStyle = SKIN_SHADE;

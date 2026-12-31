@@ -278,11 +278,14 @@ export function renderShopView(container) {
       }
 
       const bob = isJumpingNow ? jumpOffset : Math.sin(shopTime * 1.8) * 2.4;
-      if (previewBack) {
-        // Standing naturally in closet back-view (NO awkward running arm swing while standing still!)
+      const previewJumpP = isJumpingNow ? Math.min(1, (shopTime % 2.1) / 0.65) : 0;
+      if (previewBack || (activeShopCat === 'jumpEffect' && isJumpingNow)) {
+        // Standing naturally in closet back-view, or showing live Mario Kart 360° spin-trick in Jump FX tab!
         drawAvatarBack(ctx, 112, 92 + bob, 1.02, liveProfile, {
           stride: 0,
           jumping: isJumpingNow,
+          jumpProgress: previewJumpP,
+          jumpDir: 1,
           time: shopTime
         });
       } else {
