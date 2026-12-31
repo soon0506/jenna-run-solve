@@ -1,14 +1,8 @@
-// Animal Crossing: New Horizons Villager Renderer (v4 — 10-year character designer edition)
-// True 2.35-head-tall adorable silhouette:
-// - Soft chubby-cheeked head (y=-36..+34, w=76)
-// - Smaller lower ears (rx=5.8, ry=7.2, x=±37, y=+11)
-// - Slender neck (11px, y=+31..+41)
-// - Wider lower open-bottom eyes (x=±17.5, y=+6.5), iris ~75% eye height shifted slightly inward
-// - Soft gentle eyebrows (y=-5.5)
-// - Dainty soft-salmon pill nose (rx=3.6, ry=2.2, y=+15.2, #E98B68)
-// - Feathered peach-pink blush low (x=±23, y=+17)
-// - Delicate warm smile (-7.5..+7.5, y=+21.5)
-// - Supports all 28 WIGS × 24 HAIR_COLORS, 14 EYE_STYLES, 14 EXPRESSIONS, custom_mask, Jump Look-Back & 만세!
+// 3D Clay Villager Renderer (v11 — Real 3D Clay Head + 2.5D Live2D Head Parallax + 4 Mario Kart Signature Jump Poses + Smear Arcs)
+// - Uses real 3D clay head sprites (head_clay_front.webp / head_clay_back.webp) matching assets/icon-512.png
+// - Abolishes flat paper scaleX(cos(yaw)) turnaround in favor of 2.5D spherical head parallax + 0.12s Golden-Rainbow Smear Arcs
+// - Drives 4 distinct Mario Kart signature jump poses (POSE_BANK) with independent articulated limbs & facial expressions
+// - Supports all 28 WIGS × 24 HAIR_COLORS, 14 EYE_STYLES, 14 EXPRESSIONS, 34 OUTFITS, 22 ACCESSORIES & custom_mask.
 
 import { EYE_COLORS, getCatalogItem } from '../data/catalog.js';
 import { drawWigBack, drawWigFront } from './avatarHair.js';
@@ -18,6 +12,9 @@ import {
   drawNaturalBodyAndOutfit,
   getCachedImage
 } from './avatarOutfits.js';
+import { getSprite, preloadCoreSprites } from './spriteAtlas.js';
+
+preloadCoreSprites(['head_clay_front', 'head_clay_back']);
 
 const SKIN_HIGHLIGHT = '#FFF6EB';
 const SKIN = '#FFE1C4';
@@ -27,12 +24,98 @@ const SKIN_RIM = 'rgba(155, 92, 48, 0.28)';
 const LASH_INK = '#4B2E1E';
 const MOUTH_INK = '#5A3624';
 
+// 4 Mario Kart Signature Jump Poses (auto-cycled per jump & boosted on Quiz Super-Trick!)
+export const POSE_BANK = [
+  'hero_fist_pump',
+  'idol_wink_v',
+  'star_pop',
+  'sky_glide'
+];
+
+function buildSignaturePoseRig(poseId, dir = 1, sway = 0) {
+  if (poseId === 'hero_fist_pump') {
+    // One fist punched high & outward past head silhouette + opposite knee tucked high + diagonal C-curve!
+    const punchRight = dir >= 0;
+    return {
+      bodyYaw: 0.34 * dir,
+      headYaw: 0.32 * dir,
+      tilt: -0.18 * dir + sway * 0.04,
+      torsoTilt: -0.09 * dir,
+      eyeStyleOverride: 'sparkle',
+      exprOverride: 'big_grin',
+      armL: punchRight
+        ? { shoulder: 0.85, elbow: -0.65, hand: 'open' }
+        : { shoulder: 2.05 + sway * 0.08, elbow: -0.22, hand: 'fist' },
+      armR: punchRight
+        ? { shoulder: -2.05 - sway * 0.08, elbow: 0.22, hand: 'fist' }
+        : { shoulder: -0.85, elbow: 0.65, hand: 'open' },
+      legL: punchRight
+        ? { hip: 0.76, knee: -1.08, inFront: true }
+        : { hip: -0.34, knee: 0.26, inFront: false },
+      legR: punchRight
+        ? { hip: -0.34, knee: 0.26, inFront: false }
+        : { hip: 0.76, knee: -1.08, inFront: true }
+    };
+  }
+  if (poseId === 'idol_wink_v') {
+    // 3/4 camera turn + playful wink + V-sign peace hand clearly beside cheek + heel kick!
+    const rightV = dir >= 0;
+    return {
+      bodyYaw: 0.48 * dir,
+      headYaw: 0.46 * dir,
+      tilt: -0.11 * dir + sway * 0.04,
+      torsoTilt: -0.05 * dir,
+      eyeStyleOverride: 'wink',
+      exprOverride: 'smile',
+      armL: rightV
+        ? { shoulder: 0.72, elbow: -0.52, hand: 'open' }
+        : { shoulder: 1.68 + sway * 0.06, elbow: 0.45, hand: 'peace' },
+      armR: rightV
+        ? { shoulder: -1.68 - sway * 0.06, elbow: -0.45, hand: 'peace' }
+        : { shoulder: -0.72, elbow: 0.52, hand: 'open' },
+      legL: rightV
+        ? { hip: 0.14, knee: -0.16, inFront: false }
+        : { hip: -0.44, knee: 1.15, inFront: false },
+      legR: rightV
+        ? { hip: -0.44, knee: 1.15, inFront: false }
+        : { hip: 0.14, knee: -0.16, inFront: false }
+    };
+  }
+  if (poseId === 'star_pop') {
+    // Joyful Y-shape 만세 arms + star-jump spread legs + happy_arc eyes + big grin!
+    return {
+      bodyYaw: 0,
+      headYaw: sway * 0.15,
+      tilt: sway * 0.07,
+      torsoTilt: sway * 0.04,
+      eyeStyleOverride: 'happy_arc',
+      exprOverride: 'big_grin',
+      armL: { shoulder: 2.38 + sway * 0.08, elbow: -0.14, hand: 'open' },
+      armR: { shoulder: -2.38 + sway * 0.08, elbow: 0.14, hand: 'open' },
+      legL: { hip: 0.54, knee: -0.18, inFront: false },
+      legR: { hip: -0.54, knee: 0.18, inFront: false }
+    };
+  }
+  // sky_glide: forward dynamic tilt + airplane wings arms + scissor-kick legs!
+  return {
+    bodyYaw: 0.24 * dir,
+    headYaw: 0.26 * dir,
+    tilt: -0.22 * dir + sway * 0.05,
+    torsoTilt: -0.12 * dir,
+    eyeStyleOverride: 'star_idol',
+    exprOverride: 'big_grin',
+    armL: { shoulder: 1.52 + sway * 0.08, elbow: -0.12, hand: 'open' },
+    armR: { shoulder: -1.52 + sway * 0.08, elbow: 0.12, hand: 'open' },
+    legL: { hip: -0.68, knee: 0.38, inFront: true },
+    legR: { hip: 0.72, knee: 0.45, inFront: false }
+  };
+}
+
 function getEyeColor(eyeId) {
   return EYE_COLORS.find((e) => e.id === eyeId) || EYE_COLORS[0];
 }
 
 function drawHeadPath(ctx) {
-  // Softly sculpted chubby-cheeked ACNH villager head (w=76, y=-36..+34, fuller cheeks around y=+14)
   ctx.beginPath();
   ctx.moveTo(0, -36);
   ctx.bezierCurveTo(23, -36, 37.5, -22, 38, 1);
@@ -97,7 +180,6 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
     return;
   }
 
-  // Signature ACNH open-bottom eye silhouette (NO harsh bottom outline!)
   const w = eyeStyle === 'cat_eye' ? 9.2 : 8.8;
   const hTop = eyeStyle === 'cool_sharp' ? -6.8 : -9.8;
   const hBot = eyeStyle === 'puppy_eyes' ? 9.5 : 8.6;
@@ -119,7 +201,6 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   traceEyeShape();
   ctx.clip();
 
-  // Subtle soft eyelid ambient shadow across top 26% of sclera (matches icon-512.png depth!)
   const scleraShade = ctx.createLinearGradient(0, hTop, 0, hTop + 9);
   scleraShade.addColorStop(0, 'rgba(148, 126, 118, 0.28)');
   scleraShade.addColorStop(1, 'rgba(148, 126, 118, 0)');
@@ -140,7 +221,6 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
     ctx.bezierCurveTo(7, -5.2, 7, 2, 0, 6.5);
     ctx.fill();
   } else {
-    // Rich 3-stop jewel iris (deep upper ring -> vivid midtone -> luminous lower-center glow!)
     const irisX = side * -1.4;
     const irisGrad = ctx.createLinearGradient(0, -7.5, 0, 8.6);
     if (eyeStyle === 'cyber_glow') {
@@ -162,7 +242,6 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
     ctx.ellipse(irisX, 0.3, 6.2, 7.8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Soft deep upper iris ring shadow
     const ringShade = ctx.createLinearGradient(0, -7.5, 0, -1);
     ringShade.addColorStop(0, 'rgba(18, 12, 24, 0.42)');
     ringShade.addColorStop(1, 'rgba(18, 12, 24, 0)');
@@ -171,13 +250,11 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
     ctx.ellipse(irisX, -1.5, 6.2, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Soft pupil core
     ctx.fillStyle = 'rgba(18, 14, 22, 0.72)';
     ctx.beginPath();
     ctx.ellipse(irisX, 0.2, 2.7, 3.8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bright luminous jewel lower crescent bounce
     ctx.fillStyle = eyeStyle === 'cyber_glow' ? 'rgba(255,255,255,0.48)' : 'rgba(195, 236, 255, 0.42)';
     ctx.beginPath();
     ctx.ellipse(irisX, 4.9, 4.2, 2.0, 0, 0, Math.PI * 2);
@@ -190,7 +267,6 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   }
   ctx.restore();
 
-  // Two crisp pearl catchlights on every expressive eye (matches icon-512.png!)
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
   ctx.arc(side * -1.4 - 2.0, -3.1, 2.5, 0, Math.PI * 2);
@@ -205,7 +281,6 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
     ctx.fill();
   }
 
-  // Velvety upper eyelid arch ONLY + two cute tapered outer eyelashes!
   ctx.strokeStyle = LASH_INK;
   ctx.lineWidth = 2.6;
   ctx.lineCap = 'round';
@@ -243,7 +318,6 @@ function drawExpressionMouth(ctx, exprId, mood) {
 
   const e = mood === 'excited' ? 'big_grin' : mood === 'surprised' ? 'surprised_o' : exprId || 'smile';
   if (e === 'big_grin' || e === 'cheery_laugh') {
-    // Plush joyful open smile matching icon-512.png!
     const traceMouth = () => {
       ctx.beginPath();
       ctx.moveTo(-9.2, 20.2);
@@ -258,7 +332,6 @@ function drawExpressionMouth(ctx, exprId, mood) {
     ctx.fillStyle = mg;
     traceMouth();
     ctx.fill();
-    // Tiny cute warm-pink tongue highlight (clipped inside smile, WITHOUT stroking the tongue!)
     ctx.save();
     traceMouth();
     ctx.clip();
@@ -334,7 +407,6 @@ function drawExpressionMouth(ctx, exprId, mood) {
     }
     ctx.stroke();
   } else {
-    // Classic sweet warm ACNH smile (-7.5..+7.5, y=+21.5)
     ctx.beginPath();
     ctx.moveTo(-7.5, 21.5);
     ctx.quadraticCurveTo(0, 27.6, 7.5, 21.5);
@@ -383,66 +455,82 @@ function drawHeadFrontContent(ctx, avatar, anim = {}) {
   const wig = getCatalogItem('wig', avatar.wig || 'none');
   const acc = getCatalogItem('accessory', avatar.accessory || 'none');
   const eyeColor = getEyeColor(avatar.eyeColor);
-  const eyeStyle = avatar.eyeStyle || 'classic';
-  const expr = avatar.expression || 'smile';
+  const eyeStyle = anim.eyeStyleOverride || avatar.eyeStyle || 'classic';
+  const expr = anim.exprOverride || avatar.expression || 'smile';
   const mood = anim.mood || 'happy';
   const blink = anim.blink || mood === 'blink';
-  const excited = mood === 'excited';
+  const excited = anim.eyeStyleOverride ? false : mood === 'excited';
+  const headYaw = anim.headYaw || 0;
 
-  // Smaller, lower tucked ears (rx=5.8, ry=7.2, x=±37, y=+11)
-  for (const sx of [-1, 1]) {
-    const eg = ctx.createRadialGradient(sx * 36.5, 9, 1, sx * 37, 11, 7.5);
-    eg.addColorStop(0, SKIN);
-    eg.addColorStop(1, SKIN_SHADE);
-    ctx.fillStyle = eg;
+  const headSp = getSprite('head_clay_front');
+
+  if (headSp) {
+    // === REAL 3D CLAY FRONT HEAD (includes sculpted ears, blush & button nose!) ===
+    const iw = headSp.naturalWidth || 1;
+    const ih = headSp.naturalHeight || 1;
+    const sc = Math.min(88 / iw, 76 / ih);
+    const dw = iw * sc;
+    const dh = ih * sc;
+    ctx.save();
+    ctx.translate(headYaw * 1.6, 0);
+    ctx.drawImage(headSp, -dw / 2, -1 - dh / 2, dw, dh);
+    ctx.restore();
+  } else {
+    // === VECTOR FALLBACK BEFORE SPRITE LOADS ===
+    for (const sx of [-1, 1]) {
+      const eg = ctx.createRadialGradient(sx * 36.5, 9, 1, sx * 37, 11, 7.5);
+      eg.addColorStop(0, SKIN);
+      eg.addColorStop(1, SKIN_SHADE);
+      ctx.fillStyle = eg;
+      ctx.strokeStyle = SKIN_RIM;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    const headGrad = ctx.createRadialGradient(-10, -16, 6, 0, 2, 46);
+    headGrad.addColorStop(0, SKIN_HIGHLIGHT);
+    headGrad.addColorStop(0.58, SKIN);
+    headGrad.addColorStop(1, SKIN_SHADE);
+    ctx.fillStyle = headGrad;
     ctx.strokeStyle = SKIN_RIM;
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 1.05;
+    drawHeadPath(ctx);
     ctx.fill();
+    ctx.save();
+    drawHeadPath(ctx);
+    ctx.clip();
+    const bounceG = ctx.createRadialGradient(0, 33, 2, 0, 30, 28);
+    bounceG.addColorStop(0, SKIN_BOUNCE);
+    bounceG.addColorStop(1, 'rgba(255,224,188,0)');
+    ctx.fillStyle = bounceG;
+    ctx.fillRect(-38, 12, 76, 26);
+    ctx.restore();
+    drawHeadPath(ctx);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(235, 134, 118, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(sx * 36.5, 11.4, 2.8, 3.6, 0, 0, Math.PI * 2);
-    ctx.fill();
   }
 
-  // Sculpted 3D porcelain-peach clay head (matches icon-512.png!)
-  const headGrad = ctx.createRadialGradient(-10, -16, 6, 0, 2, 46);
-  headGrad.addColorStop(0, SKIN_HIGHLIGHT);
-  headGrad.addColorStop(0.58, SKIN);
-  headGrad.addColorStop(1, SKIN_SHADE);
-  ctx.fillStyle = headGrad;
-  ctx.strokeStyle = SKIN_RIM;
-  ctx.lineWidth = 1.05;
-  drawHeadPath(ctx);
-  ctx.fill();
-  // Subtle warm bounced sunlight along lower chin curve
+  // 2.5D Live2D Spherical Feature Parallax: eyes, brows & mouth shift across head curve!
   ctx.save();
-  drawHeadPath(ctx);
-  ctx.clip();
-  const bounceG = ctx.createRadialGradient(0, 33, 2, 0, 30, 28);
-  bounceG.addColorStop(0, SKIN_BOUNCE);
-  bounceG.addColorStop(1, 'rgba(255,224,188,0)');
-  ctx.fillStyle = bounceG;
-  ctx.fillRect(-38, 12, 76, 26);
-  ctx.restore();
-  drawHeadPath(ctx);
-  ctx.stroke();
+  ctx.translate(headYaw * 9.2, 0);
+  ctx.scale(1 - Math.abs(headYaw) * 0.14, 1);
 
   if (acc && acc.style === 'custom_mask') {
     drawCustomFullFaceMask(ctx, avatar.customMaskData);
   } else {
-    // Lush feathered rosy-peach blush placed low (x=±23, y=+17)
-    for (const sx of [-1, 1]) {
-      const bg = ctx.createRadialGradient(sx * 23, 17, 1, sx * 23, 17, 12.2);
-      bg.addColorStop(0, 'rgba(255, 128, 108, 0.52)');
-      bg.addColorStop(0.58, 'rgba(255, 128, 108, 0.18)');
-      bg.addColorStop(1, 'rgba(255, 128, 108, 0)');
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.ellipse(sx * 23, 17, 12.2, 7.6, 0, 0, Math.PI * 2);
-      ctx.fill();
+    if (!headSp) {
+      for (const sx of [-1, 1]) {
+        const bg = ctx.createRadialGradient(sx * 23, 17, 1, sx * 23, 17, 12.2);
+        bg.addColorStop(0, 'rgba(255, 128, 108, 0.52)');
+        bg.addColorStop(0.58, 'rgba(255, 128, 108, 0.18)');
+        bg.addColorStop(1, 'rgba(255, 128, 108, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.ellipse(sx * 23, 17, 12.2, 7.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     drawEyebrow(ctx, -1, eyeStyle, expr);
@@ -450,30 +538,79 @@ function drawHeadFrontContent(ctx, avatar, anim = {}) {
     drawSingleEye(ctx, -1, eyeStyle, eyeColor, blink, excited);
     drawSingleEye(ctx, 1, eyeStyle, eyeColor, blink, excited);
 
-    // Sculpted 3D warm-peach button nose (#F2926E radial + #FFE0CC specular + soft cast shadow!)
-    ctx.fillStyle = 'rgba(155, 84, 52, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(0, 16.9, 3.9, 1.7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const ng = ctx.createRadialGradient(-1.2, 14.3, 0.6, 0, 15.2, 4.4);
-    ng.addColorStop(0, '#FFE0CC');
-    ng.addColorStop(0.35, '#F7A484');
-    ng.addColorStop(0.78, '#F2926E');
-    ng.addColorStop(1, '#CC6947');
-    ctx.fillStyle = ng;
-    ctx.beginPath();
-    ctx.ellipse(0, 15.2, 3.8, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 245, 235, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(-1.1, 14.2, 1.5, 0.75, -0.25, 0, Math.PI * 2);
-    ctx.fill();
+    if (!headSp) {
+      ctx.fillStyle = 'rgba(155, 84, 52, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 16.9, 3.9, 1.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const ng = ctx.createRadialGradient(-1.2, 14.3, 0.6, 0, 15.2, 4.4);
+      ng.addColorStop(0, '#FFE0CC');
+      ng.addColorStop(0.35, '#F7A484');
+      ng.addColorStop(0.78, '#F2926E');
+      ng.addColorStop(1, '#CC6947');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.ellipse(0, 15.2, 3.8, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    drawExpressionMouth(ctx, expr, mood);
+    drawExpressionMouth(ctx, expr, anim.exprOverride ? 'happy' : mood);
+  }
+  ctx.restore();
+
+  drawWigFront(ctx, wig, avatar.hairColor || 'brown', anim);
+  drawAccessoryFront(ctx, acc, anim);
+}
+
+function drawHeadBackContent(ctx, avatar, anim = {}) {
+  const wig = getCatalogItem('wig', avatar.wig || 'none');
+  const acc = getCatalogItem('accessory', avatar.accessory || 'none');
+  const headBackSp = getSprite('head_clay_back');
+
+  if (headBackSp) {
+    const iw = headBackSp.naturalWidth || 1;
+    const ih = headBackSp.naturalHeight || 1;
+    const sc = Math.min(88 / iw, 76 / ih);
+    const dw = iw * sc;
+    const dh = ih * sc;
+    ctx.drawImage(headBackSp, -dw / 2, -1 - dh / 2, dw, dh);
+  } else {
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = SKIN_SHADE;
+      ctx.beginPath();
+      ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
+    headGrad.addColorStop(0, SKIN_HIGHLIGHT);
+    headGrad.addColorStop(0.64, SKIN);
+    headGrad.addColorStop(1, SKIN_SHADE);
+    ctx.fillStyle = headGrad;
+    ctx.strokeStyle = SKIN_RIM;
+    ctx.lineWidth = 1.1;
+    drawHeadPath(ctx);
+    ctx.fill();
+    ctx.stroke();
   }
 
-  drawWigFront(ctx, wig, avatar.hairColor || 'brown');
-  drawAccessoryFront(ctx, acc);
+  if (!wig || wig.style === 'bald') {
+    if (!headBackSp) {
+      const hg = ctx.createRadialGradient(-12, -21, 2, -10, -20, 14);
+      hg.addColorStop(0, 'rgba(255, 252, 240, 0.72)');
+      hg.addColorStop(1, 'rgba(255, 252, 240, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.ellipse(-10, -20, 13, 6.5, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, true, anim);
+  }
+
+  if (acc && ['flower_crown', 'headband_ribbon', 'cat_ears', 'bunny_ears', 'crown', 'detective_hat', 'ribbon_pin', 'halo'].includes(acc.style)) {
+    drawAccessoryFront(ctx, acc, anim);
+  }
+  drawBackProps(ctx, acc, 0, true, anim);
 }
 
 export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
@@ -481,6 +618,19 @@ export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
   const outfit = getCatalogItem('outfit', avatar.outfit || 'starter');
   const acc = getCatalogItem('accessory', avatar.accessory || 'none');
   const bob = anim.bob || 0;
+
+  let poseRig = anim.rig || null;
+  let headAnim = anim;
+  if (anim.pose) {
+    const built = buildSignaturePoseRig(anim.pose, anim.dir || 1, Math.sin((anim.time || 0) * 6) * 0.4);
+    poseRig = built;
+    headAnim = {
+      ...anim,
+      headYaw: built.headYaw,
+      eyeStyleOverride: built.eyeStyleOverride,
+      exprOverride: built.exprOverride
+    };
+  }
 
   ctx.save();
   ctx.translate(x, y);
@@ -496,18 +646,22 @@ export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
   ctx.fill();
 
   ctx.translate(0, bob);
+  if (poseRig?.tilt) {
+    ctx.translate(0, 52);
+    ctx.rotate(poseRig.tilt);
+    ctx.translate(0, -52);
+  }
 
-  drawBackProps(ctx, acc, 0, false);
-  drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
+  drawBackProps(ctx, acc, 0, false, headAnim);
+  drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false, headAnim);
   drawNaturalBodyAndOutfit(
     ctx,
     outfit,
     false,
-    { ...anim, hasBackpack: acc && acc.style === 'backpack' },
+    { ...anim, rig: poseRig, hasBackpack: acc && acc.style === 'backpack' },
     avatar.customTeeData
   );
-
-  drawHeadFrontContent(ctx, avatar, anim);
+  drawHeadFrontContent(ctx, avatar, headAnim);
 
   ctx.restore();
 }
@@ -529,17 +683,15 @@ function drawFourPointStar(ctx, x, y, r, color, rot = 0) {
   ctx.restore();
 }
 
-// Mario Kart 8 Deluxe style Golden-Rainbow Trick Halo + Kinetic Swirl Ribbons + Star Sparkles!
+// Mario Kart 8 Deluxe style Golden-Rainbow Trick Halo + Kinetic Swirl Ribbons + Star Sparkles
 function drawMarioKartTrickAura(ctx, p, dir = 1, isSuper = false, time = 0) {
-  // Smooth bell envelope peaking during hero apex (p = 0.14..0.88)
   const env = Math.max(0, Math.min(1, Math.sin(Math.max(0, Math.min(1, (p - 0.08) / 0.84)) * Math.PI)));
   if (env <= 0.02) return;
 
   ctx.save();
-  ctx.translate(0, 44); // Centered behind character torso/head
+  ctx.translate(0, 44);
 
-  // 1) Radiant Golden-Rainbow Trick Halo Ring (Yoshi Mario Kart reference!)
-  const ringR = (isSuper ? 84 : 72) * (0.72 + env * 0.36);
+  const ringR = (isSuper ? 86 : 74) * (0.72 + env * 0.36);
   ctx.save();
   ctx.globalAlpha = env * (isSuper ? 0.92 : 0.78);
   const haloGrad = ctx.createLinearGradient(-ringR, -ringR, ringR, ringR);
@@ -555,7 +707,6 @@ function drawMarioKartTrickAura(ctx, p, dir = 1, isSuper = false, time = 0) {
   ctx.arc(0, 0, ringR, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Inner bright crisp white-gold core rim
   ctx.strokeStyle = 'rgba(255, 254, 240, 0.85)';
   ctx.lineWidth = (isSuper ? 3.5 : 2.5) * env;
   ctx.beginPath();
@@ -563,7 +714,6 @@ function drawMarioKartTrickAura(ctx, p, dir = 1, isSuper = false, time = 0) {
   ctx.stroke();
   ctx.restore();
 
-  // 2) Sweeping Kinetic Spin Ribbons (Inkling & Yoshi motion arcs!)
   const spinSweep = p * Math.PI * 2.4 * dir;
   for (let i = 0; i < (isSuper ? 3 : 2); i++) {
     ctx.save();
@@ -578,7 +728,6 @@ function drawMarioKartTrickAura(ctx, p, dir = 1, isSuper = false, time = 0) {
     ctx.restore();
   }
 
-  // 3) Crisp 4-point Mario Kart star sparkles orbiting the halo rim!
   const starCount = isSuper ? 6 : 4;
   const starCols = ['#FFFCE0', '#FFE066', '#FF9AC8', '#8CE8FF', '#A8F5C8', '#FFD166'];
   for (let i = 0; i < starCount; i++) {
@@ -596,45 +745,82 @@ function drawMarioKartTrickAura(ctx, p, dir = 1, isSuper = false, time = 0) {
   ctx.restore();
 }
 
-// Computes smooth 5-phase Mario Kart 360° Spin-Trick transform from normalized progress p in [0, 1]
-function computeTrickMotion(p, dir = 1, isSuper = false) {
-  const clampP = Math.max(0, Math.min(1, p));
-  // Smooth yaw angle 0 -> 2π with a juicy hero hang-time plateau around π (facing camera!)
-  let yaw = 0;
-  if (clampP < 0.24) {
-    // Fast whip-in: 0 -> π (cubic ease-out)
-    const t = clampP / 0.24;
-    yaw = Math.PI * (1 - Math.pow(1 - t, 2.4));
-  } else if (clampP < 0.74) {
-    // Hero apex hang-time pose facing camera with playful slight float-sway!
-    const t = (clampP - 0.24) / 0.50;
-    yaw = Math.PI + Math.sin(t * Math.PI) * 0.12 * dir;
-  } else {
-    // Snappy whip-out spin completion: π -> 2π (cubic ease-in-out)
-    const t = (clampP - 0.74) / 0.26;
-    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    yaw = Math.PI + Math.PI * ease;
+// 0.12s Golden-Rainbow Smear Arc overlay for crisp Nintendo-style back<->front turnaround cuts (ZERO paper squash!)
+function drawSmearArcTransition(ctx, strength, dir = 1, isSuper = false) {
+  if (strength <= 0.02) return;
+  ctx.save();
+  ctx.translate(0, 46);
+  ctx.globalAlpha = Math.min(0.76, strength * 0.76);
+
+  const colors = isSuper
+    ? ['#FFF9C4', '#FFD84D', '#FF8AC6', '#7BE8FF']
+    : ['#FFF9C4', '#FFE066', '#FFB36B'];
+
+  for (let i = 0; i < colors.length; i++) {
+    ctx.save();
+    ctx.rotate(dir * (-0.28 + i * 0.18));
+    ctx.strokeStyle = colors[i];
+    ctx.lineWidth = (12 - i * 2.2) * strength;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 68 + i * 8, 72 + i * 6, 0, -Math.PI * 0.25, Math.PI * 0.62);
+    ctx.stroke();
+    ctx.restore();
   }
 
-  // True 3D Y-axis turnaround squash (clamped so silhouette never collapses to 0px)
-  const cosYaw = Math.cos(yaw);
-  const showFront = cosYaw < 0;
-  const turnWidth = Math.max(0.22, Math.abs(cosYaw));
+  // Crisp flash starbursts along the outer silhouette smear trajectory
+  drawFourPointStar(ctx, dir * 64, -34, 13 * strength, '#FFFCE0', 0.4);
+  drawFourPointStar(ctx, -dir * 54, 48, 10 * strength, '#FFE066', 0.9);
+  ctx.restore();
+}
 
-  // Heroic diagonal corkscrew tilt peaking during apex pose (-14° -> +11°)
-  const apexBell = Math.sin(clampP * Math.PI);
-  const tilt = dir * (-0.25 * Math.sin(clampP * Math.PI) + 0.18 * Math.sin(clampP * Math.PI * 2));
+// Computes 5-phase Mario Kart Signature Pose timing (ZERO flat paper scaleX(cos(yaw))!)
+function computeSignatureJumpTimeline(p, dir = 1, isSuper = false) {
+  const clampP = Math.max(0, Math.min(1, p));
 
-  // Launch vertical stretch -> apex camera pop (1.16x / 1.24x) -> crisp landing prep
-  const launchStretch = clampP < 0.14 ? Math.sin((clampP / 0.14) * Math.PI) * 0.14 : 0;
-  const popScale = 1 + apexBell * (isSuper ? 0.24 : 0.15);
-  const sx = turnWidth * popScale * (1 - launchStretch * 0.55);
-  const sy = popScale * (1 + launchStretch);
+  // Phase 1: 35ms Anticipation Crouch (p: 0..0.04) -> Phase 2: Launch Stretch (p: 0.04..0.14)
+  // Phase 3: 0.12s Smear Arc Turn-In (p: 0.12..0.24) -> Phase 4: Apex Pose Hold (p: 0.22..0.78)
+  // Phase 5: 0.12s Smear Arc Turn-Out (p: 0.78..0.90) -> Landing Prep (p: 0.90..1.0)
+  const showFront = clampP >= 0.18 && clampP <= 0.84;
 
-  // Extra aerial arc lift for quiz super-trick (and subtle extra hang-pop for normal jump)
-  const extraLift = isSuper ? -Math.sin(clampP * Math.PI) * 56 : -apexBell * 12;
+  // Smear arc envelopes peaking cleanly at turnaround cuts (0.18 and 0.84)
+  const smearIn = clampP >= 0.11 && clampP <= 0.25
+    ? Math.sin(((clampP - 0.11) / 0.14) * Math.PI)
+    : 0;
+  const smearOut = clampP >= 0.77 && clampP <= 0.91
+    ? Math.sin(((clampP - 0.77) / 0.14) * Math.PI)
+    : 0;
+  const smearStrength = Math.max(smearIn, smearOut);
 
-  return { showFront, sx, sy, tilt, extraLift, apexBell };
+  let sx = 1;
+  let sy = 1;
+  if (clampP < 0.04) {
+    // 35ms Anticipation Crouch
+    const t = Math.sin((clampP / 0.04) * Math.PI);
+    sx = 1 + t * 0.10;
+    sy = 1 - t * 0.10;
+  } else if (clampP < 0.15) {
+    // Launch Stretch
+    const t = Math.sin(((clampP - 0.04) / 0.11) * Math.PI);
+    sx = 1 - t * 0.10;
+    sy = 1 + t * 0.15;
+  } else {
+    // Apex Pop + gentle zoom during pose hold
+    const apexBell = Math.sin(clampP * Math.PI);
+    const pop = 1 + apexBell * (isSuper ? 0.24 : 0.15);
+    sx = pop;
+    sy = pop;
+  }
+
+  const apexSway = showFront
+    ? Math.sin(((clampP - 0.18) / 0.66) * Math.PI * 2)
+    : 0;
+
+  const extraLift = isSuper
+    ? -Math.sin(clampP * Math.PI) * 56
+    : -Math.sin(clampP * Math.PI) * 14;
+
+  return { showFront, smearStrength, sx, sy, apexSway, extraLift };
 }
 
 export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
@@ -649,13 +835,15 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   const landSquash = runState.landSquash || 0;
   const jumpDir = runState.jumpDir || 1;
   const tNow = runState.time || 0;
+  const vy = runState.vy || 0;
 
-  // Determine whether a Mario Kart 360° Spin-Trick is active (Quiz Super-Trick OR Aerial Jump Trick)
   const hasCelebrateTrick = celebrate && typeof runState.celebrateProgress === 'number';
   const hasJumpTrick = jumping && typeof runState.jumpProgress === 'number' && runState.jumpProgress > 0;
   const trickActive = hasCelebrateTrick || hasJumpTrick;
   const trickP = hasCelebrateTrick ? runState.celebrateProgress : hasJumpTrick ? runState.jumpProgress : 0;
   const isSuper = hasCelebrateTrick;
+  const poseIndex = Number.isFinite(runState.jumpPoseIndex) ? runState.jumpPoseIndex : 0;
+  const activePoseId = POSE_BANK[((poseIndex % POSE_BANK.length) + POSE_BANK.length) % POSE_BANK.length];
 
   if (blink) {
     ctx.save();
@@ -668,121 +856,114 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
 
   if (sliding) {
     ctx.translate(0, 34);
-    ctx.scale(1.1, 0.66);
+    ctx.scale(1.08, 0.68);
   } else if (landSquash > 0.01 && !trickActive) {
-    // Authentic Nintendo elastic landing cushion anchored at feet (y=+130)!
+    // Authentic Nintendo elastic landing cushion anchored at feet (y=+130)
     const sq = Math.sin(landSquash * Math.PI * 0.5);
     ctx.translate(0, 130);
     ctx.scale(1 + sq * 0.19, 1 - sq * 0.16);
     ctx.translate(0, -130);
   }
 
-  const legL = jumping ? -0.9 : Math.sin(stride);
-  const legR = jumping ? -0.9 : -Math.sin(stride);
-  const armL = celebrate ? 0 : jumping ? -0.45 : Math.sin(stride) * 0.35;
-  const armR = celebrate ? 0 : jumping ? -0.45 : -Math.sin(stride) * 0.35;
-  const bob = jumping || trickActive ? 0 : Math.abs(Math.cos(stride)) * -4;
+  const legL = jumping ? -0.6 : Math.sin(stride);
+  const legR = jumping ? 0.5 : -Math.sin(stride);
+  const armL = celebrate ? 0 : jumping ? -0.45 : Math.sin(stride) * 0.65;
+  const armR = celebrate ? 0 : jumping ? -0.45 : -Math.sin(stride) * 0.65;
+  const bob = jumping || trickActive || sliding ? 0 : Math.abs(Math.cos(stride)) * -4.2;
 
   ctx.translate(0, bob);
 
   if (trickActive) {
-    const m = computeTrickMotion(trickP, jumpDir, isSuper);
+    const m = computeSignatureJumpTimeline(trickP, jumpDir, isSuper);
 
-    // 1) Draw Mario Kart Golden-Rainbow Trick Halo & Kinetic Ribbons BEHIND character!
     ctx.save();
     ctx.translate(0, m.extraLift);
     drawMarioKartTrickAura(ctx, trickP, jumpDir, isSuper, tNow);
 
-    // 2) Apply true 3D spin turnaround (scaleX), heroic corkscrew tilt & camera pop around body center (y=+48)!
-    ctx.translate(0, 48);
-    ctx.rotate(m.tilt);
-    ctx.scale(m.sx, m.sy);
-    ctx.translate(0, -48);
-
     if (m.showFront) {
-      drawBackProps(ctx, acc, 0, false);
-      drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
-      drawNaturalBodyAndOutfit(
-        ctx,
-        outfit,
-        false,
-        { legL, legR, armL: 0.22, armR: -1.55, celebrate: isSuper, time: tNow, hasBackpack: acc && acc.style === 'backpack' },
-        avatar.customTeeData
-      );
-      drawHeadFrontContent(ctx, avatar, { mood: 'excited' });
+      // === FRONT SIGNATURE POSE (3D Clay Torso Core + Articulated Limbs + 2.5D Head Parallax!) ===
+      const poseRig = buildSignaturePoseRig(activePoseId, jumpDir, m.apexSway);
+      const poseAnim = {
+        vy,
+        landSquash: 0,
+        time: tNow,
+        jumping: true,
+        headYaw: poseRig.headYaw,
+        eyeStyleOverride: poseRig.eyeStyleOverride,
+        exprOverride: poseRig.exprOverride,
+        mood: 'excited',
+        rig: poseRig,
+        hasBackpack: acc && acc.style === 'backpack'
+      };
+
+      ctx.save();
+      ctx.translate(0, 48);
+      ctx.rotate(poseRig.tilt);
+      ctx.scale(m.sx, m.sy);
+      ctx.translate(0, -48);
+
+      drawBackProps(ctx, acc, 0, false, poseAnim);
+      drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false, poseAnim);
+      drawNaturalBodyAndOutfit(ctx, outfit, false, poseAnim, avatar.customTeeData);
+      drawHeadFrontContent(ctx, avatar, poseAnim);
+      ctx.restore();
     } else {
-      drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, time: tNow }, avatar.customTeeData);
-      for (const sx of [-1, 1]) {
-        ctx.fillStyle = SKIN_SHADE;
-        ctx.beginPath();
-        ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
-      headGrad.addColorStop(0, SKIN_HIGHLIGHT);
-      headGrad.addColorStop(0.64, SKIN);
-      headGrad.addColorStop(1, SKIN_SHADE);
-      ctx.fillStyle = headGrad;
-      ctx.strokeStyle = SKIN_RIM;
-      ctx.lineWidth = 1.1;
-      drawHeadPath(ctx);
-      ctx.fill();
-      ctx.stroke();
-      if (!wig || wig.style === 'bald') {
-        const hg = ctx.createRadialGradient(-12, -21, 2, -10, -20, 14);
-        hg.addColorStop(0, 'rgba(255, 252, 240, 0.72)');
-        hg.addColorStop(1, 'rgba(255, 252, 240, 0)');
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.ellipse(-10, -20, 13, 6.5, -0.35, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, true);
-      }
-      if (acc && ['flower_crown', 'headband_ribbon', 'cat_ears', 'bunny_ears', 'crown', 'detective_hat', 'ribbon_pin', 'halo'].includes(acc.style)) {
-        drawAccessoryFront(ctx, acc);
-      }
-      drawBackProps(ctx, acc, 0, true);
+      // === REAR LAUNCH / LANDING PREP (3D Clay Head Back + Articulated Limbs) ===
+      const rearAnim = {
+        legL,
+        legR,
+        armL: -0.55,
+        armR: -0.55,
+        vy,
+        landSquash,
+        time: tNow,
+        jumping: true,
+        stride
+      };
+      ctx.save();
+      ctx.translate(0, 48);
+      ctx.scale(m.sx, m.sy);
+      ctx.translate(0, -48);
+
+      drawNaturalBodyAndOutfit(ctx, outfit, true, rearAnim, avatar.customTeeData);
+      drawHeadBackContent(ctx, avatar, rearAnim);
+      ctx.restore();
+    }
+
+    // 0.12s Golden-Rainbow Smear Arc drawn cleanly across the turnaround cut!
+    if (m.smearStrength > 0.02) {
+      drawSmearArcTransition(ctx, m.smearStrength, jumpDir, isSuper);
     }
 
     ctx.restore();
   } else {
-    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, time: tNow }, avatar.customTeeData);
+    // === REGULAR RUNNING / SLIDING / IDLE BACK VIEW ===
+    const slideRig = sliding
+      ? {
+        bodyYaw: 0,
+        torsoTilt: 0.18,
+        armL: { shoulder: 1.15, elbow: -0.35, hand: 'open' },
+        armR: { shoulder: -1.15, elbow: 0.35, hand: 'open' },
+        legL: { hip: -0.55, knee: 0.95 },
+        legR: { hip: 0.45, knee: 0.85 }
+      }
+      : null;
 
-    for (const sx of [-1, 1]) {
-      ctx.fillStyle = SKIN_SHADE;
-      ctx.beginPath();
-      ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    const runAnim = {
+      legL,
+      legR,
+      armL,
+      armR,
+      vy,
+      landSquash,
+      time: tNow,
+      stride,
+      jumping: false,
+      rig: slideRig
+    };
 
-    const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
-    headGrad.addColorStop(0, SKIN_HIGHLIGHT);
-    headGrad.addColorStop(0.64, SKIN);
-    headGrad.addColorStop(1, SKIN_SHADE);
-    ctx.fillStyle = headGrad;
-    ctx.strokeStyle = SKIN_RIM;
-    ctx.lineWidth = 1.1;
-    drawHeadPath(ctx);
-    ctx.fill();
-    ctx.stroke();
-
-    if (!wig || wig.style === 'bald') {
-      const hg = ctx.createRadialGradient(-12, -21, 2, -10, -20, 14);
-      hg.addColorStop(0, 'rgba(255, 252, 240, 0.72)');
-      hg.addColorStop(1, 'rgba(255, 252, 240, 0)');
-      ctx.fillStyle = hg;
-      ctx.beginPath();
-      ctx.ellipse(-10, -20, 13, 6.5, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, true);
-    }
-
-    if (acc && ['flower_crown', 'headband_ribbon', 'cat_ears', 'bunny_ears', 'crown', 'detective_hat', 'ribbon_pin', 'halo'].includes(acc.style)) {
-      drawAccessoryFront(ctx, acc);
-    }
-    drawBackProps(ctx, acc, 0, true);
+    drawNaturalBodyAndOutfit(ctx, outfit, true, runAnim, avatar.customTeeData);
+    drawHeadBackContent(ctx, avatar, runAnim);
   }
 
   ctx.restore();

@@ -197,6 +197,16 @@ for (const b of ['red_dress', 'villager_tee', 'tee_white', 'hoodie_white', 'swea
   const sp = path.join(ROOT, 'assets/sprites', `body_${b}.webp`);
   assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing body sprite: ${sp}`);
 }
+for (const c of [
+  'head_clay_front', 'head_clay_back',
+  'hair_bob_front', 'hair_bob_back',
+  'hair_short_front', 'hair_short_back',
+  'hair_long_back', 'hair_pigtails_back',
+  'hair_ponytail_back', 'hair_buns_back'
+]) {
+  const sp = path.join(ROOT, 'assets/sprites', `${c}.webp`);
+  assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing clay head/hair sprite: ${sp}`);
+}
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
 assert.equal(manifest.start_url, './');

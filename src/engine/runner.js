@@ -49,6 +49,7 @@ export class RunnerEngine {
     this.jumpElapsed = 0;
     this.jumpDuration = (2 * JUMP_VEL) / GRAVITY;
     this.jumpDir = 1;
+    this.jumpPoseIndex = 0;
     this.landSquash = 0;
     this.difficultySpeedMult = 1.0;
     this.difficultyDensityMult = 1.0;
@@ -162,6 +163,7 @@ export class RunnerEngine {
     this.jumpElapsed = 0;
     this.jumpDuration = (2 * JUMP_VEL) / GRAVITY;
     this.jumpDir = 1;
+    this.jumpPoseIndex = 0;
     this.landSquash = 0;
 
     this.lane = 0;
@@ -283,6 +285,7 @@ export class RunnerEngine {
     this.celebrateDuration = duration;
     this.celebrateTimer = duration;
     this.jumpDir = -this.jumpDir;
+    this.jumpPoseIndex = (this.jumpPoseIndex + 1) % 4;
     this.invulnTimer = Math.max(this.invulnTimer, duration + 0.45);
     this._spawnPopup('스핀 점프 액션!! 최고야!', '#FFE066');
     const pp = this._project(this.visualX, this.y, PLAYER_Z);
@@ -323,6 +326,7 @@ export class RunnerEngine {
       this.vy = JUMP_VEL;
       this.jumpElapsed = 0.001;
       this.jumpDir = -this.jumpDir;
+      this.jumpPoseIndex = (this.jumpPoseIndex + 1) % 4;
       this.landSquash = 0;
       this.slideTimer = 0;
       playJump();
@@ -867,6 +871,9 @@ export class RunnerEngine {
       if (this.finished) {
         drawAvatarFront(ctx, pPlayer.x, pPlayer.y - 126 * scale, scale, this.avatar, {
           mood: 'excited',
+          pose: 'star_pop',
+          time: this.elapsed,
+          vy: Math.cos(this.elapsed * 9) * 3.5,
           bob: Math.abs(Math.sin(this.elapsed * 9)) * -14
         });
       } else {
@@ -879,6 +886,8 @@ export class RunnerEngine {
           jumping: isJumpingAir,
           jumpProgress,
           jumpDir: this.jumpDir,
+          jumpPoseIndex: this.jumpPoseIndex,
+          vy: this.vy,
           celebrate: this.celebrateTimer > 0,
           celebrateProgress,
           landSquash: this.landSquash,
