@@ -321,12 +321,36 @@ export function drawWigBack(ctx, wig, hairColorId, bobY = 0, isRearView = false)
   }
 
   if (isRearView) {
+    // Sculpted 3D layered back-of-head hair (NO bowling-ball oval! Soft tapered nape + strand texture!)
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.ellipse(0, -3, 41.5, 40, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, -47.5);
+    ctx.bezierCurveTo(26, -47.5, 42, -32, 41.5, -2);
+    ctx.bezierCurveTo(41, 18, 32, 31, 21, 35.5);
+    // Soft feathered nape locks curving cleanly around the neck!
+    ctx.quadraticCurveTo(13, 39, 7, 34.5);
+    ctx.quadraticCurveTo(0, 38.5, -7, 34.5);
+    ctx.quadraticCurveTo(-13, 39, -21, 35.5);
+    ctx.bezierCurveTo(-32, 31, -41, 18, -41.5, -2);
+    ctx.bezierCurveTo(-42, -32, -26, -47.5, 0, -47.5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    drawCrownHaloSheen(ctx, hc, -19, 25);
+
+    // Soft curved clay hair-strand lines flowing from crown to nape!
+    ctx.save();
+    ctx.strokeStyle = hc?.shade ? `${hc.shade}3C` : 'rgba(60, 40, 22, 0.24)';
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    for (const sx of [-22, -9, 9, 22]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * 0.45, -34);
+      ctx.quadraticCurveTo(sx * 1.15, -2, sx * 0.9, 31);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    drawCrownHaloSheen(ctx, hc, -22, 24);
     drawSparkleDots(ctx, hc, true);
   }
 

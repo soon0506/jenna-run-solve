@@ -189,9 +189,13 @@ for (const p of ['quiz_box_gold', 'quiz_box_bluff', 'coin_star', 'gift_box', 'ca
   const sp = path.join(ROOT, 'assets/sprites', `prop_${p}.webp`);
   assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing prop sprite: ${sp}`);
 }
-for (const a of ['flower_crown', 'gold_crown', 'bunny_ears', 'cat_ears', 'headband_ribbon', 'angel_wings', 'butterfly_wings', 'backpack_blue', 'detective_hat']) {
+for (const a of ['flower_crown', 'gold_crown', 'bunny_ears', 'cat_ears', 'headband_ribbon', 'angel_wings', 'butterfly_wings', 'backpack_blue', 'detective_hat', 'party_hat', 'frog_hat', 'bear_ears', 'magic_wand']) {
   const sp = path.join(ROOT, 'assets/sprites', `acc_${a}.webp`);
   assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing accessory sprite: ${sp}`);
+}
+for (const b of ['red_dress', 'villager_tee', 'tee_white', 'hoodie_white', 'sweater_white', 'tank_white', 'overalls', 'dress_white', 'astronaut']) {
+  const sp = path.join(ROOT, 'assets/sprites', `body_${b}.webp`);
+  assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing body sprite: ${sp}`);
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));

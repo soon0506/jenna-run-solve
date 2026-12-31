@@ -507,10 +507,6 @@ export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
     avatar.customTeeData
   );
 
-  // Slender neck connecting head to shoulders (11px wide, y=+31..+41)
-  ctx.fillStyle = SKIN_SHADE;
-  ctx.fillRect(-5.5, 31, 11, 11);
-
   drawHeadFrontContent(ctx, avatar, anim);
 
   ctx.restore();
@@ -565,12 +561,9 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
       ctx,
       outfit,
       false,
-      { legL, legR, armL: frontArmL, armR: frontArmR, celebrate, hasBackpack: acc && acc.style === 'backpack' },
+      { legL, legR, armL: frontArmL, armR: frontArmR, celebrate, time: runState.time || 0, hasBackpack: acc && acc.style === 'backpack' },
       avatar.customTeeData
     );
-
-    ctx.fillStyle = SKIN_SHADE;
-    ctx.fillRect(-5.5, 31, 11, 11);
 
     ctx.save();
     ctx.rotate(celebrate ? Math.sin((runState.time || 0) * 9) * 0.08 : -0.05);
@@ -590,7 +583,7 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
     }
     ctx.restore();
   } else {
-    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR }, avatar.customTeeData);
+    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, time: runState.time || 0 }, avatar.customTeeData);
 
     for (const sx of [-1, 1]) {
       ctx.fillStyle = SKIN_SHADE;
@@ -598,9 +591,6 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
       ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    ctx.fillStyle = SKIN_SHADE;
-    ctx.fillRect(-5.5, 31, 11, 11);
 
     const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
     headGrad.addColorStop(0, SKIN_HIGHLIGHT);

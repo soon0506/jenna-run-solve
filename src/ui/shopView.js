@@ -5,6 +5,7 @@
 import { getActiveProfile, buyOrEquipAvatarItem, setEyeColor } from '../state/store.js';
 import { EYE_COLORS, CATEGORY_META } from '../data/catalog.js';
 import { drawAvatarFront, drawAvatarBack } from '../render/avatarRenderer.js';
+import { onSpriteLoad } from '../render/spriteAtlas.js';
 import { resolveHairFill } from '../render/avatarHair.js';
 import { createJumpEffectParticles, drawFxParticle, drawJumpEffectIcon } from '../render/jumpFx.js';
 import { openCustomStudio } from './customStudioModal.js';
@@ -15,6 +16,7 @@ const SHOP_TABS = ['wig', 'hairColor', 'eyeStyle', 'expression', 'outfit', 'acce
 let activeShopCat = 'wig';
 let previewBack = false;
 let shopRaf = null;
+let shopSpriteUnsub = null;
 let shopTime = 0;
 let previewFxParticles = [];
 let previewJumpPhase = 0;
@@ -23,6 +25,10 @@ export function stopShopAnimation() {
   if (shopRaf) {
     cancelAnimationFrame(shopRaf);
     shopRaf = null;
+  }
+  if (shopSpriteUnsub) {
+    shopSpriteUnsub();
+    shopSpriteUnsub = null;
   }
 }
 
@@ -197,24 +203,37 @@ export function renderShopView(container) {
   });
 
   // Render Retina mini avatar thumbnails (aligned to 2.35-head proportions!)
-  container.querySelectorAll('.mini-item-canvas').forEach((mini) => {
-    const { ctx: mctx } = setupRetinaCanvas(mini, 68, 58);
-    const cat = mini.dataset.cat;
-    const itemId = mini.dataset.id;
-    const previewAvatar = {
-      ...profile,
-      [CATEGORY_META[cat].equipKey]: itemId
-    };
-    if (cat === 'eyeStyle' || cat === 'expression') {
-      previewAvatar.accessory = 'none';
-      drawAvatarFront(mctx, 34, 30, 0.50, previewAvatar, { mood: 'happy' });
-    } else if (cat === 'accessory' && ['backpack_blue', 'star_bag', 'angel_wings', 'butterfly_wings', 'mini_cape'].includes(itemId)) {
-      drawAvatarBack(mctx, 34, 21, 0.28, previewAvatar, {});
-    } else if (cat === 'outfit') {
-      drawAvatarFront(mctx, 34, 19, 0.29, previewAvatar, { mood: 'happy' });
-    } else {
-      drawAvatarFront(mctx, 34, 31, 0.44, previewAvatar, { mood: 'happy' });
-    }
+  const drawMiniThumbs = () => {
+    container.querySelectorAll('.mini-item-canvas').forEach((mini) => {
+      const { ctx: mctx } = setupRetinaCanvas(mini, 68, 58);
+      mctx.clearRect(0, 0, 68, 58);
+      const cat = mini.dataset.cat;
+      const itemId = mini.dataset.id;
+      const previewAvatar = {
+        ...profile,
+        [CATEGORY_META[cat].equipKey]: itemId
+      };
+      if (cat === 'eyeStyle' || cat === 'expression') {
+        previewAvatar.accessory = 'none';
+        drawAvatarFront(mctx, 34, 30, 0.50, previewAvatar, { mood: 'happy' });
+      } else if (cat === 'accessory' && ['backpack_blue', 'star_bag', 'angel_wings', 'butterfly_wings', 'mini_cape'].includes(itemId)) {
+        drawAvatarBack(mctx, 34, 21, 0.28, previewAvatar, {});
+      } else if (cat === 'outfit') {
+        drawAvatarFront(mctx, 34, 19, 0.29, previewAvatar, { mood: 'happy' });
+      } else {
+        drawAvatarFront(mctx, 34, 31, 0.44, previewAvatar, { mood: 'happy' });
+      }
+    });
+  };
+  drawMiniThumbs();
+  let thumbRedrawQueued = false;
+  shopSpriteUnsub = onSpriteLoad(() => {
+    if (thumbRedrawQueued || !document.body.contains(container)) return;
+    thumbRedrawQueued = true;
+    requestAnimationFrame(() => {
+      thumbRedrawQueued = false;
+      if (document.body.contains(container)) drawMiniThumbs();
+    });
   });
 
   const mainCanvas = container.querySelector('#shop-avatar-canvas');
@@ -260,8 +279,9 @@ export function renderShopView(container) {
 
       const bob = isJumpingNow ? jumpOffset : Math.sin(shopTime * 1.8) * 2.4;
       if (previewBack) {
-        drawAvatarBack(ctx, 112, 92 + jumpOffset, 1.02, liveProfile, {
-          stride: shopTime * 2.1,
+        // Standing naturally in closet back-view (NO awkward running arm swing while standing still!)
+        drawAvatarBack(ctx, 112, 92 + bob, 1.02, liveProfile, {
+          stride: 0,
           jumping: isJumpingNow,
           time: shopTime
         });
