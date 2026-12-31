@@ -1,9 +1,12 @@
-// Natural Animal Crossing Body Proportions, 25 Outfits (Tanks/Tees/Sweaters/Hoodies/Custom Tee) & 16 Accessories
+// Graceful Soft-3D ACNH Body Proportions, 25 Outfits & 16 Accessories
+// Matches uploaded ACNH refs: visible outward-angled arms, plush spherical hands,
+// soft fabric shading (NO harsh black cartoon outlines!), slender legs & glossy shoes.
 
+const SKIN_LIGHT = '#FFE8D2';
 const SKIN = '#FFDAB8';
-const SKIN_SHADE = '#EEB98E';
-const SKIN_OUTLINE = '#A86E47';
-const INK = '#4A2F1E';
+const SKIN_SHADE = '#EBB388';
+const SKIN_RIM = 'rgba(186, 120, 82, 0.34)';
+const SOFT_INK = 'rgba(92, 58, 38, 0.38)';
 
 const imgCache = new Map();
 export function getCachedImage(dataUrl) {
@@ -30,130 +33,141 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function drawLayeredFlower(ctx, x, y, petalColor, coreColor, r = 8.5) {
+  ctx.save();
+  ctx.translate(x, y);
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.rotate((Math.PI * 2 * i) / 6);
+    ctx.fillStyle = petalColor;
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.56, r * 0.44, r * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = coreColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(72, 42, 24, 0.5)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function drawAccessoryFront(ctx, acc) {
   if (!acc || acc.style === 'none' || acc.style === 'custom_mask') return;
   ctx.save();
   if (acc.style === 'flower_crown') {
-    ctx.strokeStyle = '#4A9E46';
-    ctx.lineWidth = 4.6;
+    // Lush layered foliage + poppies matching Ref 1!
+    ctx.strokeStyle = '#4B9B4E';
+    ctx.lineWidth = 6.5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-29, -37);
-    ctx.quadraticCurveTo(0, -45, 29, -37);
+    ctx.moveTo(-31, -40);
+    ctx.quadraticCurveTo(0, -49, 31, -40);
     ctx.stroke();
-    for (const f of [
-      { x: -19, y: -40, petal: '#FF6B63', core: '#FFE066' },
-      { x: 0, y: -43, petal: '#FFFFFF', core: '#FFAE34' },
-      { x: 19, y: -40, petal: '#FFAD54', core: '#6A4024' }
-    ]) {
-      ctx.fillStyle = f.petal;
-      ctx.strokeStyle = 'rgba(90, 50, 30, 0.45)';
-      ctx.lineWidth = 1.4;
+    // Little sage leaves
+    ctx.fillStyle = '#6CC26D';
+    for (const [lx, ly, rot] of [[-28, -42, -0.6], [-10, -47, -0.25], [10, -47, 0.25], [28, -42, 0.6]]) {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(rot);
       ctx.beginPath();
-      ctx.arc(f.x, f.y, 7.5, 0, Math.PI * 2);
+      ctx.ellipse(0, -4, 4, 8, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = f.core;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.restore();
     }
+    drawLayeredFlower(ctx, -18, -45, '#FF6466', '#FFE066', 9.2);
+    drawLayeredFlower(ctx, 0, -48, '#FFFDF7', '#FFAD42', 8.8);
+    drawLayeredFlower(ctx, 18, -45, '#FFAA4C', '#6A4024', 9.2);
   } else if (acc.style === 'headband_ribbon') {
     ctx.strokeStyle = '#EC617A';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.6;
     ctx.beginPath();
-    ctx.arc(0, -6, 40, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.arc(0, -6, 40.5, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
     ctx.fillStyle = '#FF7E95';
-    ctx.strokeStyle = '#9E2940';
-    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(-11, -46, 12, 7.5, -0.35, 0, Math.PI * 2);
-    ctx.ellipse(11, -46, 12, 7.5, 0.35, 0, Math.PI * 2);
+    ctx.ellipse(-11, -47, 12, 7.5, -0.32, 0, Math.PI * 2);
+    ctx.ellipse(11, -47, 12, 7.5, 0.32, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
     ctx.fillStyle = '#FFD6DF';
     ctx.beginPath();
-    ctx.arc(0, -45, 5, 0, Math.PI * 2);
+    ctx.arc(0, -46, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
   } else if (acc.style === 'ribbon_pin') {
     ctx.translate(22, -31);
     ctx.rotate(0.28);
-    ctx.fillStyle = '#E84752';
-    ctx.strokeStyle = '#8F1E28';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#EC525E';
     ctx.beginPath();
     ctx.ellipse(-7, 0, 7.5, 5, -0.3, 0, Math.PI * 2);
     ctx.ellipse(7, 0, 7.5, 5, 0.3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#FF9AA2';
+    ctx.fillStyle = '#FFA8B0';
     ctx.beginPath();
-    ctx.arc(0, 0, 3.4, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
   } else if (acc.style === 'glasses' || acc.style === 'shades' || acc.style === 'heart_shades') {
     if (acc.style === 'heart_shades') {
       for (const sx of [-1, 1]) {
         ctx.save();
-        ctx.translate(sx * 18, 4);
+        ctx.translate(sx * 17.5, 5);
         ctx.fillStyle = '#F25E8A';
-        ctx.strokeStyle = '#8F1E42';
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(143, 30, 66, 0.55)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(0, 9);
-        ctx.bezierCurveTo(-13, 2, -13, -10, -5, -10);
-        ctx.bezierCurveTo(-1, -10, 0, -6, 0, -4);
-        ctx.bezierCurveTo(0, -6, 1, -10, 5, -10);
-        ctx.bezierCurveTo(13, -10, 13, 2, 0, 9);
+        ctx.moveTo(0, 8.5);
+        ctx.bezierCurveTo(-12.5, 2, -12.5, -9.5, -4.5, -9.5);
+        ctx.bezierCurveTo(-1, -9.5, 0, -5.5, 0, -3.5);
+        ctx.bezierCurveTo(0, -5.5, 1, -9.5, 4.5, -9.5);
+        ctx.bezierCurveTo(12.5, -9.5, 12.5, 2, 0, 8.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
-      ctx.strokeStyle = '#8F1E42';
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = 'rgba(143, 30, 66, 0.55)';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(-6, 1);
-      ctx.lineTo(6, 1);
+      ctx.moveTo(-5.5, 2);
+      ctx.lineTo(5.5, 2);
       ctx.stroke();
     } else {
       const isShades = acc.style === 'shades';
       ctx.strokeStyle = isShades ? '#2A2233' : '#7A4F2B';
-      ctx.lineWidth = 2.8;
-      ctx.fillStyle = isShades ? 'rgba(42, 34, 70, 0.85)' : 'rgba(220, 245, 255, 0.22)';
+      ctx.lineWidth = 2.4;
+      ctx.fillStyle = isShades ? 'rgba(42, 34, 70, 0.86)' : 'rgba(220, 245, 255, 0.2)';
       ctx.beginPath();
-      ctx.ellipse(-17, 4, 12, 10.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(-16.5, 5, 11.5, 10, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(17, 4, 12, 10.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(16.5, 5, 11.5, 10, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(-5, 4);
-      ctx.lineTo(5, 4);
+      ctx.moveTo(-5, 5);
+      ctx.lineTo(5, 5);
       ctx.stroke();
       if (isShades) {
         ctx.fillStyle = '#FFE46B';
         ctx.beginPath();
-        ctx.arc(-21, 0, 2.2, 0, Math.PI * 2);
-        ctx.arc(13, 0, 2.2, 0, Math.PI * 2);
+        ctx.arc(-20, 1, 2, 0, Math.PI * 2);
+        ctx.arc(13, 1, 2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   } else if (acc.style === 'cat_ears') {
     for (const sx of [-1, 1]) {
-      ctx.fillStyle = '#4A3C38';
-      ctx.strokeStyle = '#2B201D';
-      ctx.lineWidth = 2.2;
+      ctx.fillStyle = '#50423E';
       ctx.beginPath();
       ctx.moveTo(sx * 16, -37);
       ctx.lineTo(sx * 33, -57);
       ctx.lineTo(sx * 38, -28);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
       ctx.fillStyle = '#FFA4B5';
       ctx.beginPath();
       ctx.moveTo(sx * 21, -36);
@@ -164,37 +178,34 @@ export function drawAccessoryFront(ctx, acc) {
     }
   } else if (acc.style === 'bunny_ears') {
     for (const sx of [-1, 1]) {
-      ctx.fillStyle = '#FFF9F2';
-      ctx.strokeStyle = '#B89B82';
-      ctx.lineWidth = 2.2;
+      ctx.fillStyle = '#FFFDF9';
+      ctx.strokeStyle = 'rgba(184, 155, 130, 0.45)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(sx * 18, -55, 8.8, 20, sx * 0.14, 0, Math.PI * 2);
+      ctx.ellipse(sx * 18, -55, 8.6, 19.5, sx * 0.14, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#FFB5C2';
+      ctx.fillStyle = '#FFB8C6';
       ctx.beginPath();
-      ctx.ellipse(sx * 18, -55, 4.4, 12.5, sx * 0.14, 0, Math.PI * 2);
+      ctx.ellipse(sx * 18, -55, 4.3, 12, sx * 0.14, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (acc.style === 'detective_hat') {
-    ctx.fillStyle = '#9C7348';
-    ctx.strokeStyle = '#573B20';
-    ctx.lineWidth = 2.4;
+    ctx.fillStyle = '#A87D4E';
     ctx.beginPath();
     ctx.ellipse(0, -35, 38, 8.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
     ctx.beginPath();
     ctx.arc(0, -36, 25, Math.PI, 0, false);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#4A311A';
+    ctx.fillStyle = '#523820';
     ctx.fillRect(-24, -40, 48, 5.5);
   } else if (acc.style === 'crown') {
-    ctx.fillStyle = '#FFD13B';
-    ctx.strokeStyle = '#A87000';
-    ctx.lineWidth = 2.3;
+    const cg = ctx.createLinearGradient(-20, -58, 20, -36);
+    cg.addColorStop(0, '#FFE780');
+    cg.addColorStop(1, '#E5A314');
+    ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.moveTo(-21, -37);
     ctx.lineTo(-25, -56);
@@ -205,7 +216,6 @@ export function drawAccessoryFront(ctx, acc) {
     ctx.lineTo(21, -37);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
     ctx.fillStyle = '#EE4B5A';
     ctx.beginPath();
     ctx.arc(0, -43, 3.2, 0, Math.PI * 2);
@@ -221,59 +231,52 @@ export function drawBackProps(ctx, acc, bounce = 0, isRear = false) {
   if (acc.style === 'wings') {
     for (const sx of [-1, 1]) {
       ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#B4C2D6';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = 'rgba(170, 186, 210, 0.5)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(sx * 29, 44, 18, 11.5, sx * -0.45, 0, Math.PI * 2);
+      ctx.ellipse(sx * 31, 44, 18, 11.5, sx * -0.45, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(sx * 24, 54, 13, 8, sx * -0.25, 0, Math.PI * 2);
+      ctx.ellipse(sx * 25, 54, 13, 8, sx * -0.25, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
   } else if (acc.style === 'backpack' && isRear) {
     ctx.fillStyle = acc.color || '#2965DB';
-    ctx.strokeStyle = '#183C85';
-    ctx.lineWidth = 2.4;
-    drawRoundedRect(ctx, -17, 35, 34, 34, 11);
+    drawRoundedRect(ctx, -17, 36, 34, 34, 11);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#558EF2';
-    drawRoundedRect(ctx, -11, 50, 22, 13, 5);
+    ctx.fillStyle = '#5B94F5';
+    drawRoundedRect(ctx, -11, 51, 22, 13, 5);
     ctx.fill();
-    ctx.stroke();
   } else if (acc.style === 'cape') {
-    ctx.fillStyle = '#E0464E';
-    ctx.strokeStyle = '#8A1C24';
-    ctx.lineWidth = 2.4;
+    const cg = ctx.createLinearGradient(0, 34, 0, 82);
+    cg.addColorStop(0, '#F05A62');
+    cg.addColorStop(1, '#BA2D36');
+    ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.moveTo(-18, 34);
     ctx.lineTo(18, 34);
-    ctx.quadraticCurveTo(28, 60, 26, 78);
-    ctx.quadraticCurveTo(0, 84, -26, 78);
-    ctx.quadraticCurveTo(-28, 60, -18, 34);
+    ctx.quadraticCurveTo(30, 62, 27, 80);
+    ctx.quadraticCurveTo(0, 86, -27, 80);
+    ctx.quadraticCurveTo(-30, 62, -18, 34);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
   } else if (acc.style === 'wand') {
     ctx.save();
-    ctx.translate(34, 48);
+    ctx.translate(38, 48);
     ctx.rotate(0.45);
-    ctx.strokeStyle = '#D99E38';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#E0A842';
+    ctx.lineWidth = 3.8;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 20);
     ctx.lineTo(0, -12);
     ctx.stroke();
     ctx.fillStyle = '#FFE066';
-    ctx.strokeStyle = '#B87B0A';
-    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, -16, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
     ctx.restore();
   }
   ctx.restore();
@@ -288,194 +291,199 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
   const showBackpackStraps = !isRear && anim.hasBackpack;
 
   const isBareArm = ['starter', 'tank_color', 'tank_stripe'].includes(outfit.style);
-  const isShortSleeve = ['tee_rainbow', 'tee_star', 'tee_cat', 'plaid_tee', 'custom_tee', 'sporty'].includes(outfit.style);
+  const isShortSleeve = ['tee_rainbow', 'tee_star', 'tee_cat', 'plaid_tee', 'custom_tee', 'sporty', 'red_dress'].includes(outfit.style);
 
-  // Softly proportioned rounded villager legs
+  // 1) Slender, natural ACNH legs with cute socks & glossy sculpted shoes
   for (const [side, step] of [[-1, stepL], [1, stepR]]) {
     ctx.save();
-    ctx.translate(side * 10.5, 69 + step * 4.5);
-    ctx.rotate(side * -0.04 + step * 0.08);
-    const legGrad = ctx.createLinearGradient(-7, 0, 7, 0);
-    legGrad.addColorStop(0, SKIN);
+    ctx.translate(side * 10.5, 69 + step * 4.2);
+    ctx.rotate(side * -0.05 + step * 0.08);
+    const legGrad = ctx.createLinearGradient(-6, 0, 6, 0);
+    legGrad.addColorStop(0, SKIN_LIGHT);
+    legGrad.addColorStop(0.55, SKIN);
     legGrad.addColorStop(1, SKIN_SHADE);
     ctx.fillStyle = legGrad;
-    ctx.strokeStyle = SKIN_OUTLINE;
-    ctx.lineWidth = 2.0;
-    drawRoundedRect(ctx, -6.5, -2, 13, 21, 6.5);
+    ctx.strokeStyle = SKIN_RIM;
+    ctx.lineWidth = 1.1;
+    drawRoundedRect(ctx, -6, -3, 12, 22, 6);
     ctx.fill();
     ctx.stroke();
 
     if (outfit.style === 'starter') {
       ctx.fillStyle = SKIN;
       ctx.beginPath();
-      ctx.ellipse(side * 0.6, 18.5, 7.8, 5.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(side * 0.5, 19.5, 7.6, 5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else {
-      if (outfit.style !== 'red_dress' && outfit.style !== 'robe') {
-        ctx.fillStyle = outfit.secondary || '#5D4037';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2;
-        drawRoundedRect(ctx, -7, -3, 14, 12.5, 4.5);
+      if (outfit.style === 'red_dress' || outfit.style === 'robe') {
+        // Cream lacy ankle socks (Ref 1!)
+        ctx.fillStyle = '#FFF9E8';
+        drawRoundedRect(ctx, -6.2, 8, 12.4, 9, 2.5);
         ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#F0E4C8';
+        ctx.fillRect(-6.2, 8, 12.4, 2);
       } else {
-        ctx.fillStyle = '#FFFDF5';
-        ctx.strokeStyle = '#C9BFA9';
-        ctx.lineWidth = 1.6;
-        drawRoundedRect(ctx, -6, 8, 12, 6, 2.5);
+        ctx.fillStyle = outfit.secondary || '#5D4037';
+        drawRoundedRect(ctx, -6.8, -4, 13.6, 13.5, 4);
         ctx.fill();
-        ctx.stroke();
       }
-      ctx.fillStyle = outfit.shoe || '#3366CC';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
+      // Sculpted glossy rounded shoe
+      const shoeCol = outfit.shoe || '#D12F23';
+      const sg = ctx.createRadialGradient(-2, 16, 1, 0, 18.5, 10);
+      sg.addColorStop(0, '#FFFFFF');
+      sg.addColorStop(0.22, shoeCol);
+      sg.addColorStop(1, shoeCol);
+      ctx.fillStyle = shoeCol;
       ctx.beginPath();
-      ctx.ellipse(side * 0.8, 17.5, 8.8, 5.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(side * 0.8, 18.5, 9, 5.8, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      // Shoe strap highlight for red_dress (Mary Janes!)
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
       ctx.beginPath();
-      ctx.ellipse(side * -1.2, 15.2, 3.2, 1.5, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(side * -1.4, 16, 3.8, 1.8, -0.25, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  // Tapered natural rounded villager arms (raised high in 만세 during celebrate!)
-  for (const [side, swing] of [[-1, swingL], [1, swingR]]) {
-    ctx.save();
-    ctx.translate(side * 19, 39);
-    const angle = celebrate ? side * -2.35 : side * 0.44 + swing;
-    ctx.rotate(angle);
-
-    // Sleeve / arm base
-    ctx.fillStyle = isBareArm ? SKIN : outfit.primary;
-    ctx.strokeStyle = isBareArm ? SKIN_OUTLINE : INK;
-    ctx.lineWidth = 2.1;
-    if (isShortSleeve) {
-      // Upper arm sleeve
-      ctx.beginPath();
-      drawRoundedRect(ctx, -6.8, -3, 13.6, 12, 6.2);
-      ctx.fill();
-      ctx.stroke();
-      // Forearm skin
-      ctx.fillStyle = SKIN;
-      ctx.strokeStyle = SKIN_OUTLINE;
-      drawRoundedRect(ctx, -5.8, 6, 11.6, 14, 5.5);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      drawRoundedRect(ctx, -6.6, -3, 13.2, 22, 6.6);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // Soft sphere villager hand
-    const handGrad = ctx.createRadialGradient(-2, 18, 1, 0, 20, 8);
-    handGrad.addColorStop(0, '#FFE8D2');
-    handGrad.addColorStop(1, SKIN_SHADE);
-    ctx.fillStyle = handGrad;
-    ctx.strokeStyle = SKIN_OUTLINE;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 20.5, 7.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Softly tapered teardrop Animal-Crossing torso (no boxy rectangle!)
+  // 2) Graceful soft-shaded A-line / tailored torso
   ctx.save();
-  const drawTeardropTorso = (fill, stroke, widthBottom = 22.5, bottomY = 66) => {
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2.3;
+  const drawTorsoPath = (widthBottom = 22, bottomY = 66) => {
     ctx.beginPath();
-    ctx.moveTo(-15, 32);
-    ctx.quadraticCurveTo(0, 27, 15, 32);
-    ctx.bezierCurveTo(22, 37, 25, 53, widthBottom, bottomY);
-    ctx.quadraticCurveTo(0, bottomY + 5.5, -widthBottom, bottomY);
-    ctx.bezierCurveTo(-25, 53, -22, 37, -15, 32);
+    ctx.moveTo(-13.5, 31);
+    ctx.quadraticCurveTo(0, 26.5, 13.5, 31);
+    ctx.bezierCurveTo(21, 36, 24.5, 52, widthBottom, bottomY);
+    ctx.quadraticCurveTo(0, bottomY + 5, -widthBottom, bottomY);
+    ctx.bezierCurveTo(-24.5, 52, -21, 36, -13.5, 31);
     ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
   };
 
   if (outfit.style === 'starter') {
-    // Soft briefs
+    // Soft cotton briefs
     ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#B8B0A0';
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = 'rgba(170, 155, 135, 0.45)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(-20.5, 58);
-    ctx.lineTo(20.5, 58);
-    ctx.quadraticCurveTo(22, 68, 19, 72);
-    ctx.quadraticCurveTo(9, 75, 0, 71);
-    ctx.quadraticCurveTo(-9, 75, -19, 72);
-    ctx.quadraticCurveTo(-22, 68, -20.5, 58);
+    ctx.moveTo(-19, 57);
+    ctx.lineTo(19, 57);
+    ctx.quadraticCurveTo(20.5, 67, 17.5, 71);
+    ctx.quadraticCurveTo(9, 73.5, 0, 70);
+    ctx.quadraticCurveTo(-9, 73.5, -17.5, 71);
+    ctx.quadraticCurveTo(-20.5, 67, -19, 57);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Soft tank top (런닝)
-    drawTeardropTorso('#FFFDF7', '#C4BAA6', 20.5, 61);
-    ctx.fillStyle = SKIN;
-    ctx.strokeStyle = '#C4BAA6';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(0, 31, isRear ? 8.5 : 9.8, 0, Math.PI, false);
+    // Soft ribbed white tank top (런닝)
+    const tg = ctx.createLinearGradient(-18, 30, 18, 60);
+    tg.addColorStop(0, '#FFFFFF');
+    tg.addColorStop(1, '#F1ECE2');
+    ctx.fillStyle = tg;
+    drawTorsoPath(19.5, 60);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(185, 175, 155, 0.35)';
-    ctx.lineWidth = 1.2;
-    for (const lx of [-7, 0, 7]) {
+    ctx.fillStyle = SKIN;
+    ctx.beginPath();
+    ctx.arc(0, 30, isRear ? 8 : 9.4, 0, Math.PI, false);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(185, 175, 158, 0.35)';
+    ctx.lineWidth = 1.0;
+    for (const lx of [-6.5, 0, 6.5]) {
       ctx.beginPath();
-      ctx.moveTo(lx, 43);
-      ctx.lineTo(lx, 58);
+      ctx.moveTo(lx, 42);
+      ctx.lineTo(lx, 57);
       ctx.stroke();
     }
   } else if (outfit.style === 'red_dress') {
-    drawTeardropTorso(outfit.secondary, '#8F1E16', 31, 74);
+    // Signature ACNH Red Bolero + Cream Apron Dress (directly inspired by Ref 1!)
+    const dg = ctx.createLinearGradient(-28, 32, 28, 76);
+    dg.addColorStop(0, '#EE4C3E');
+    dg.addColorStop(0.6, '#DC3428');
+    dg.addColorStop(1, '#B82319');
+    ctx.fillStyle = dg;
+    ctx.strokeStyle = 'rgba(143, 30, 22, 0.32)';
+    ctx.lineWidth = 1.2;
+    drawTorsoPath(32, 74);
+    ctx.fill();
+    ctx.stroke();
+
     if (!isRear) {
-      ctx.fillStyle = outfit.primary;
+      // Soft cream apron skirt panel
+      const ag = ctx.createLinearGradient(-18, 34, 18, 70);
+      ag.addColorStop(0, '#FFFDF2');
+      ag.addColorStop(1, '#F2E8C9');
+      ctx.fillStyle = ag;
       ctx.beginPath();
-      ctx.moveTo(-11, 35);
-      ctx.lineTo(11, 35);
-      ctx.lineTo(21, 69);
-      ctx.quadraticCurveTo(0, 74, -21, 69);
+      ctx.moveTo(-10, 34);
+      ctx.lineTo(10, 34);
+      ctx.bezierCurveTo(16, 48, 24, 62, 25, 68);
+      ctx.quadraticCurveTo(0, 75, -25, 68);
+      ctx.bezierCurveTo(-24, 62, -16, 48, -10, 34);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = '#E06055';
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(-13, 53, 8.5, 6.5);
-      ctx.strokeRect(4.5, 53, 8.5, 6.5);
-      ctx.fillStyle = '#E03D31';
+
+      // Coral-pink hem trim & scalloped ruffle!
+      ctx.strokeStyle = '#F2746B';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(-6, 38, 6, 4, 0.25, 0, Math.PI * 2);
-      ctx.ellipse(6, 38, 6, 4, -0.25, 0, Math.PI * 2);
+      ctx.moveTo(-24, 66);
+      ctx.quadraticCurveTo(0, 73, 24, 66);
+      ctx.stroke();
+
+      // Cute pockets with coral trim
+      ctx.strokeStyle = '#F2746B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-14, 52, 9.5, 7, [2, 2, 5, 5]);
+      ctx.roundRect(4.5, 52, 9.5, 7, [2, 2, 5, 5]);
+      ctx.stroke();
+
+      // Red bolero jacket curves framing chest
+      ctx.fillStyle = '#E63D31';
+      ctx.beginPath();
+      ctx.moveTo(-15, 31);
+      ctx.quadraticCurveTo(-5, 31, -3, 39);
+      ctx.quadraticCurveTo(-12, 50, -21, 47);
+      ctx.closePath();
+      ctx.moveTo(15, 31);
+      ctx.quadraticCurveTo(5, 31, 3, 39);
+      ctx.quadraticCurveTo(12, 50, 21, 47);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#FF9082';
+
+      // Sculpted plush red bow on chest!
+      ctx.fillStyle = '#F25042';
       ctx.beginPath();
-      ctx.arc(0, 38, 2.8, 0, Math.PI * 2);
+      ctx.ellipse(-7, 36.5, 6.8, 4.4, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(7, 36.5, 6.8, 4.4, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FF8C80';
+      ctx.beginPath();
+      ctx.arc(0, 36.5, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
   } else {
     const bottomY = outfit.style === 'robe' ? 76 : 65;
     const widthBottom = outfit.style === 'robe' ? 28 : 22.5;
-    drawTeardropTorso(outfit.primary, INK, widthBottom, bottomY);
+    const bg = ctx.createLinearGradient(-22, 30, 22, bottomY);
+    bg.addColorStop(0, outfit.primary);
+    bg.addColorStop(1, outfit.primary);
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = SOFT_INK;
+    ctx.lineWidth = 1.2;
+    drawTorsoPath(widthBottom, bottomY);
+    ctx.fill();
+    ctx.stroke();
 
-    // Clip interior pattern details cleanly inside the rounded torso
+    // Subtle fabric shading overlay (left sunlit, right softly shaded)
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-14, 33);
-    ctx.quadraticCurveTo(0, 28, 14, 33);
-    ctx.bezierCurveTo(21, 38, 23.5, 53, widthBottom - 1, bottomY - 1);
-    ctx.quadraticCurveTo(0, bottomY + 4, -(widthBottom - 1), bottomY - 1);
-    ctx.bezierCurveTo(-23.5, 53, -21, 38, -14, 33);
-    ctx.closePath();
+    drawTorsoPath(widthBottom, bottomY);
     ctx.clip();
+    const shadeG = ctx.createLinearGradient(-24, 0, 24, 0);
+    shadeG.addColorStop(0, 'rgba(255,255,255,0.22)');
+    shadeG.addColorStop(0.55, 'rgba(255,255,255,0)');
+    shadeG.addColorStop(1, 'rgba(60, 42, 30, 0.14)');
 
     if (outfit.style === 'custom_tee') {
       const customImg = getCachedImage(customTeeData);
@@ -501,8 +509,7 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
         ctx.fillText('7', 0, 56);
       }
     } else if (outfit.style === 'tee_rainbow') {
-      const rcols = ['#FF7DA0', '#FFD166', '#6BD26E', '#5FAEE8'];
-      rcols.forEach((c, i) => {
+      ['#FF7DA0', '#FFD166', '#6BD26E', '#5FAEE8'].forEach((c, i) => {
         ctx.fillStyle = c;
         ctx.fillRect(-26, 40 + i * 5.2, 52, 5.2);
       });
@@ -510,10 +517,6 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       ctx.fillStyle = outfit.accent;
       ctx.beginPath();
       ctx.arc(0, 49, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFF6C8';
-      ctx.beginPath();
-      ctx.arc(-2, 47, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (outfit.style === 'tee_cat' && !isRear) {
       ctx.fillStyle = '#FFFFFF';
@@ -552,9 +555,8 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       ctx.ellipse(0, 52, 4.5, 3.2, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (outfit.style === 'hoodie' || outfit.style === 'hoodie_dino') {
-      // Front kangaroo pocket & drawstrings
       if (!isRear) {
-        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillStyle = 'rgba(0,0,0,0.1)';
         drawRoundedRect(ctx, -12, 52, 24, 10, 4);
         ctx.fill();
         ctx.strokeStyle = outfit.accent;
@@ -564,10 +566,9 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
         ctx.moveTo(4, 33); ctx.lineTo(4, 46);
         ctx.stroke();
       } else {
-        // Resting hood curve on back!
         ctx.fillStyle = outfit.primary;
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = SOFT_INK;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.ellipse(0, 38, 17, 10, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -586,7 +587,7 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       ctx.fillStyle = outfit.accent;
       ctx.fillRect(-26, 56, 52, 12);
       ctx.strokeStyle = '#FFE07A';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       for (const lx of [-12, 0, 12]) {
         ctx.beginPath();
         ctx.moveTo(lx, 56); ctx.lineTo(lx, 68);
@@ -621,27 +622,96 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       ctx.fillStyle = outfit.accent;
       ctx.fillRect(-26, 46, 52, 6);
     }
+
+    ctx.fillStyle = shadeG;
+    ctx.fillRect(-28, 28, 56, 52);
     ctx.restore();
 
-    // Ribbed crew collar for tees / sweaters
     if (!isRear && (outfit.style.startsWith('tee_') || outfit.style.startsWith('sweater_'))) {
       ctx.fillStyle = SKIN;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(0, 31, 8.5, 0, Math.PI, false);
+      ctx.arc(0, 30.5, 8.2, 0, Math.PI, false);
       ctx.fill();
-      ctx.stroke();
     }
   }
 
+  // Soft chin shadow cast onto top of collar
+  ctx.save();
+  ctx.fillStyle = 'rgba(120, 68, 42, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(0, 32, 14, 4.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   if (showBackpackStraps) {
-    ctx.strokeStyle = '#232833';
-    ctx.lineWidth = 3.8;
+    ctx.strokeStyle = 'rgba(35, 40, 51, 0.72)';
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(-12, 32); ctx.lineTo(-15, 54);
     ctx.moveTo(12, 32); ctx.lineTo(15, 54);
     ctx.stroke();
   }
   ctx.restore();
+
+  // 3) Friendly outward-angled arms drawn OVER torso edge so hands always read clearly!
+  // Note: Canvas positive rotation is clockwise! So side=-1 (left) needs +angle to swing OUT-LEFT,
+  // and side=+1 (right) needs -angle to swing OUT-RIGHT!
+  for (const [side, swing] of [[-1, swingL], [1, swingR]]) {
+    ctx.save();
+    ctx.translate(side * 15.5, 35.5);
+    const baseAngle = celebrate ? side * 2.22 : side * -0.82 + swing;
+    ctx.rotate(baseAngle);
+
+    if (isShortSleeve) {
+      // Cute puffy short sleeve matching Ref 1!
+      const sleeveCol = outfit.style === 'red_dress' ? outfit.secondary : outfit.primary;
+      ctx.fillStyle = sleeveCol;
+      ctx.strokeStyle = SOFT_INK;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, outfit.style === 'red_dress' ? 8.6 : 7.2, 8.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Slender warm forearm
+      const fa = ctx.createLinearGradient(-5, 0, 5, 0);
+      fa.addColorStop(0, SKIN_LIGHT);
+      fa.addColorStop(1, SKIN_SHADE);
+      ctx.fillStyle = fa;
+      ctx.strokeStyle = SKIN_RIM;
+      ctx.lineWidth = 1.0;
+      drawRoundedRect(ctx, -5.2, 7, 10.4, 15.5, 5.2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const armGrad = ctx.createLinearGradient(-6, 0, 6, 0);
+      if (isBareArm) {
+        armGrad.addColorStop(0, SKIN_LIGHT);
+        armGrad.addColorStop(1, SKIN_SHADE);
+      } else {
+        armGrad.addColorStop(0, outfit.primary);
+        armGrad.addColorStop(1, outfit.primary);
+      }
+      ctx.fillStyle = armGrad;
+      ctx.strokeStyle = isBareArm ? SKIN_RIM : SOFT_INK;
+      ctx.lineWidth = 1.0;
+      drawRoundedRect(ctx, -5.8, -1, 11.6, 23, 5.8);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Plush spherical ACNH villager hand with rosy warm shading!
+    const hg = ctx.createRadialGradient(-2, 19.5, 1.5, 0, 22, 9);
+    hg.addColorStop(0, '#FFF1E3');
+    hg.addColorStop(0.58, SKIN);
+    hg.addColorStop(1, '#F2AE88');
+    ctx.fillStyle = hg;
+    ctx.strokeStyle = SKIN_RIM;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.arc(0, 22.8, 7.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 }

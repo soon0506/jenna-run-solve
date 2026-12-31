@@ -37,9 +37,10 @@ export function renderShopView(container) {
     <div class="paper-card avatar-stage-card">
       <div class="section-label" style="width:100%; margin-bottom:0;">
         <span>${escapeHtml(profile.name)}의 옷장</span>
-        <small>캐릭터를 톡 눌러 앞/뒤 보기</small>
+        <small>코디 미리보기</small>
       </div>
-      <canvas id="shop-avatar-canvas" class="avatar-preview-canvas" width="210" height="200"></canvas>
+      <button type="button" class="flip-pill-btn" id="btn-flip-avatar">앞/뒤 돌리기 ↻</button>
+      <canvas id="shop-avatar-canvas" class="avatar-preview-canvas" width="224" height="224"></canvas>
       <div class="eye-color-row" aria-label="눈동자 색깔">
         <span style="font-size:12px; color:var(--ink-soft); font-weight:700;">눈 색깔</span>
         ${EYE_COLORS.map(
@@ -205,6 +206,10 @@ export function renderShopView(container) {
   });
 
   const mainCanvas = container.querySelector('#shop-avatar-canvas');
+  container.querySelector('#btn-flip-avatar')?.addEventListener('click', () => {
+    playTap();
+    previewBack = !previewBack;
+  });
   if (mainCanvas) {
     mainCanvas.addEventListener('click', () => {
       playTap();
@@ -220,9 +225,9 @@ export function renderShopView(container) {
       ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
       const bob = Math.sin(shopTime * 1.8) * 3;
       if (previewBack) {
-        drawAvatarBack(ctx, 105, 82, 1.28, profile, { stride: shopTime * 2.1, time: shopTime });
+        drawAvatarBack(ctx, 112, 86, 1.38, profile, { stride: shopTime * 2.1, time: shopTime });
       } else {
-        drawAvatarFront(ctx, 105, 80, 1.28, profile, {
+        drawAvatarFront(ctx, 112, 84, 1.38, profile, {
           bob,
           blink: Math.sin(shopTime * 0.65) > 0.96,
           mood: 'happy'

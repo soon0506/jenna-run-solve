@@ -1,26 +1,26 @@
 /* 제나의 런앤솔브 — Handcrafted Storybook Toybox Stylesheet */
 :root {
-  --bg-desk: #f2e6d0;
-  --bg-cream: #fffbf2;
-  --bg-warm: #fff4df;
-  --bg-card: #ffffff;
-  --bg-soft: #f7eedc;
+  --bg-desk: #efe5d4;
+  --bg-cream: #fbf6ec;
+  --bg-warm: #f6ecdb;
+  --bg-card: #fffdf8;
+  --bg-soft: #f2e8d6;
 
-  --ink: #3c2a1e;
-  --ink-soft: #6f5440;
-  --ink-muted: #987f68;
+  --ink: #3c291d;
+  --ink-soft: #6f5542;
+  --ink-muted: #98816c;
 
-  --border: #e4ceaa;
-  --border-strong: #cfb082;
+  --border: rgba(192, 160, 118, 0.34);
+  --border-strong: rgba(176, 138, 92, 0.52);
 
-  --green: #58b35e;
-  --green-dark: #37833d;
+  --green: #52b05a;
+  --green-dark: #347d3b;
   --amber: #f5b32e;
   --amber-dark: #be7f0e;
   --coral: #ee6f57;
   --coral-dark: #b9442e;
-  --sky: #55a9e6;
-  --sky-dark: #2c78b3;
+  --sky: #4fa3e0;
+  --sky-dark: #2a72a8;
   --teal: #3db3be;
   --teal-dark: #1d7d86;
   --berry: #a267c9;
@@ -29,12 +29,12 @@
   --font-display: 'Jua', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --font-body: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
 
-  --radius-xl: 26px;
-  --radius-lg: 20px;
-  --radius-md: 15px;
-  --radius-sm: 11px;
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
 
-  --shadow-card: 0 5px 0 rgba(145, 110, 68, 0.14), 0 12px 24px rgba(96, 67, 36, 0.08);
+  --shadow-card: 0 10px 26px rgba(102, 70, 36, 0.065), 0 2px 6px rgba(102, 70, 36, 0.04);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -96,10 +96,10 @@ h1, h2, h3, .font-display {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: calc(10px + var(--safe-top)) 12px 10px;
-  background: rgba(255, 251, 242, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 2px solid var(--border);
+  padding: calc(10px + var(--safe-top)) 14px 10px;
+  background: rgba(251, 246, 236, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(192, 160, 118, 0.22);
 }
 
 .profile-pill {
@@ -222,7 +222,7 @@ h1, h2, h3, .font-display {
 /* Paper Cards */
 .paper-card {
   background: var(--bg-card);
-  border: 2.5px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 14px;
   box-shadow: var(--shadow-card);
@@ -290,8 +290,8 @@ h1, h2, h3, .font-display {
   background: linear-gradient(180deg, #74cb6d 0%, var(--green) 100%);
   color: #fff;
   border-color: var(--green-dark);
-  box-shadow: 0 5px 0 var(--green-dark), 0 8px 16px rgba(55, 131, 61, 0.25);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.36), 0 4px 0 var(--green-dark), 0 8px 18px rgba(55, 131, 61, 0.22);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.14);
 }
 .toy-btn.primary:active:not(:disabled) {
   box-shadow: 0 2px 0 var(--green-dark);
@@ -365,10 +365,11 @@ h1, h2, h3, .font-display {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  padding: 7px 8px calc(8px + var(--safe-bottom));
-  background: #fffaf0;
-  border-top: 2.5px solid var(--border);
-  box-shadow: 0 -6px 18px rgba(96, 67, 36, 0.08);
+  padding: 7px 10px calc(9px + var(--safe-bottom));
+  background: rgba(255, 252, 245, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(192, 160, 118, 0.28);
+  box-shadow: 0 -8px 24px rgba(96, 67, 36, 0.065);
 }
 
 .nav-btn {
@@ -591,11 +592,10 @@ h1, h2, h3, .font-display {
 .hub-note {
   margin: 0;
   font-size: 12.5px;
-  color: var(--ink-soft);
-  background: var(--bg-warm);
-  border-radius: 12px;
-  padding: 7px 10px;
-  border: 1.5px dashed var(--border-strong);
+  color: var(--ink-muted);
+  background: transparent;
+  padding: 2px 2px 0;
+  text-align: center;
   word-break: keep-all;
 }
 
@@ -748,14 +748,55 @@ h1, h2, h3, .font-display {
   align-items: center;
   gap: 8px;
   background:
-    radial-gradient(circle at 50% 38%, #fffdf7 0%, #fff2d4 65%, #f4e1b8 100%);
+    radial-gradient(circle at 50% 34%, #ffffff 0%, #fff4dc 55%, #f0e0bf 100%);
   position: relative;
+  border: 1.5px solid rgba(208, 174, 122, 0.42);
 }
 
 .avatar-preview-canvas {
-  width: 210px;
-  height: 210px;
+  width: 224px;
+  height: 224px;
   cursor: pointer;
+}
+
+.flip-pill-btn {
+  position: absolute;
+  top: 44px;
+  right: 12px;
+  appearance: none;
+  border: 1.5px solid rgba(182, 146, 98, 0.4);
+  background: rgba(255, 252, 244, 0.88);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(102, 70, 36, 0.08);
+}
+
+.item-card {
+  background: #fffdf8;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  box-shadow: 0 5px 14px rgba(102, 70, 36, 0.05);
+}
+
+.item-thumb {
+  width: 72px;
+  height: 62px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 42%, #fffcf5, #f5e9d3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
 }
 
 .eye-color-row {
@@ -813,33 +854,10 @@ h1, h2, h3, .font-display {
   gap: 9px;
 }
 
-.item-card {
-  background: #fff;
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 6px;
-  box-shadow: 0 3px 0 rgba(155, 118, 70, 0.14);
-}
-
 .item-card.equipped {
-  background: #f3fff3;
-  border-color: var(--green);
-}
-
-.item-thumb {
-  width: 68px;
-  height: 58px;
-  border-radius: 12px;
-  background: var(--bg-warm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--border);
+  background: #f2fcf2;
+  border-color: rgba(82, 176, 90, 0.72);
+  box-shadow: 0 5px 14px rgba(52, 125, 59, 0.08);
 }
 
 .item-name {
