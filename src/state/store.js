@@ -1,42 +1,65 @@
-// Persistent localStorage state for two siblings on one device
+// Persistent localStorage state (v2): Dynamic Multi-Profile + Full AC Closet + Custom Mask/Tee Art + Difficulty Tier
 
-import { FURNITURE, getHouseTier, canPlaceFurniture } from '../data/catalog.js';
+import { FURNITURE, CATEGORY_META, getHouseTier, canPlaceFurniture } from '../data/catalog.js';
 
 const STORAGE_KEY = 'jenna_run_solve_v1';
 
-function createDefaultProfile(id, name, accentColor, eyeColor) {
+export const PROFILE_ACCENT_COLORS = ['#EE6F57', '#4E9DE3', '#58B35E', '#F5B32E', '#9C6BD6', '#EC7FA9', '#3DB3BE'];
+
+function createDefaultProfile(id, name, accentColor = '#EE6F57', eyeColor = 'blue') {
   return {
     id,
     name,
     accentColor,
     eyeColor,
-    wig: 'none', // Starter: bald per Jenna's recording
-    outfit: 'starter', // Starter: white tank + briefs per Jenna's recording
+    wig: 'none', // Starter: bald
+    hairColor: 'brown',
+    eyeStyle: 'classic',
+    expression: 'smile',
+    outfit: 'starter', // Starter: white tank + briefs
     accessory: 'none',
+    customMaskData: null, // data URL (128x128 PNG)
+    customTeeData: null,  // data URL (128x128 PNG)
     points: 0,
     radarTickets: 2,
     maxUnlockedLevel: 1,
     currentLevel: 1,
-    clearedLevels: {}, // { [levelId]: { clears, bestPoints } }
-    houseTier: 0, // Starter: 3x3 camping tent
+    clearedLevels: {},
+    houseTier: 0,
     ownedWigs: ['none'],
+    ownedHairColors: ['brown', 'black'],
+    ownedEyeStyles: ['classic'],
+    ownedExpressions: ['smile'],
     ownedOutfits: ['starter'],
     ownedAccessories: ['none'],
     ownedFurniture: ['plant_small', 'camp_mat'],
     placedFurniture: [
       { uid: 'init_1', id: 'plant_small', x: 0, y: 0, rot: 0 },
       { uid: 'init_2', id: 'camp_mat', x: 2, y: 2, rot: 0 }
-    ],
-    hiddenKeys: [] // optional saved spots for sibling Battleship
+    ]
   };
+}
+
+function hydrateProfile(raw, fallbackId) {
+  const base = createDefaultProfile(fallbackId, raw?.name || '친구', raw?.accentColor || '#EE6F57', raw?.eyeColor || 'brown');
+  const merged = { ...base, ...(raw || {}) };
+  merged.ownedWigs = Array.from(new Set(['none', ...(merged.ownedWigs || [])]));
+  merged.ownedHairColors = Array.from(new Set(['brown', 'black', ...(merged.ownedHairColors || [])]));
+  merged.ownedEyeStyles = Array.from(new Set(['classic', ...(merged.ownedEyeStyles || [])]));
+  merged.ownedExpressions = Array.from(new Set(['smile', ...(merged.ownedExpressions || [])]));
+  merged.ownedOutfits = Array.from(new Set(['starter', ...(merged.ownedOutfits || [])]));
+  merged.ownedAccessories = Array.from(new Set(['none', ...(merged.ownedAccessories || [])]));
+  return merged;
 }
 
 function createDefaultState() {
   return {
-    version: 1,
+    version: 2,
     activeProfileId: 'p1',
-    selectedSubject: 'math', // math | english | animal | korean | mixed
-    playMode: 'solo', // solo | bluff | coop
+    profileOrder: ['p1', 'p2'],
+    selectedSubject: 'math',
+    difficulty: 'lower', // kindergarten | lower | upper | teen | adult
+    playMode: 'solo',
     soundEnabled: true,
     freeExplore: false,
     hasSeenGestureHint: false,
@@ -53,13 +76,25 @@ function loadState() {
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     const base = createDefaultState();
+    const profiles = {};
+    const order = Array.isArray(parsed.profileOrder) && parsed.profileOrder.length > 0
+      ? parsed.profileOrder.filter((id) => parsed.profiles?.[id])
+      : Object.keys(parsed.profiles || base.profiles);
+    for (const id of order) {
+      profiles[id] = hydrateProfile(parsed.profiles[id], id);
+    }
+    if (order.length === 0) {
+      return createDefaultState();
+    }
+    const activeId = profiles[parsed.activeProfileId] ? parsed.activeProfileId : order[0];
     return {
       ...base,
       ...parsed,
-      profiles: {
-        p1: { ...base.profiles.p1, ...(parsed.profiles?.p1 || {}) },
-        p2: { ...base.profiles.p2, ...(parsed.profiles?.p2 || {}) }
-      }
+      version: 2,
+      profileOrder: order,
+      activeProfileId: activeId,
+      difficulty: parsed.difficulty || 'lower',
+      profiles
     };
   } catch {
     return createDefaultState();
@@ -73,15 +108,13 @@ function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota errors gracefully
+    // Gracefully handle storage quota limits
   }
 }
 
 function emit() {
   save();
-  for (const fn of listeners) {
-    fn(state);
-  }
+  for (const fn of listeners) fn(state);
 }
 
 export function subscribe(fn) {
@@ -93,30 +126,85 @@ export function getState() {
   return state;
 }
 
+export function getAllProfiles() {
+  return state.profileOrder.map((id) => state.profiles[id]).filter(Boolean);
+}
+
 export function getActiveProfile() {
-  return state.profiles[state.activeProfileId] || state.profiles.p1;
+  return state.profiles[state.activeProfileId] || getAllProfiles()[0];
+}
+
+export function getOtherProfiles() {
+  return getAllProfiles().filter((p) => p.id !== state.activeProfileId);
 }
 
 export function getSiblingProfile() {
-  const otherId = state.activeProfileId === 'p1' ? 'p2' : 'p1';
-  return state.profiles[otherId] || state.profiles.p2;
+  return getOtherProfiles()[0] || getActiveProfile();
+}
+
+export function selectProfile(profileId) {
+  if (!state.profiles[profileId]) return false;
+  state.activeProfileId = profileId;
+  emit();
+  return true;
 }
 
 export function switchProfile() {
-  state.activeProfileId = state.activeProfileId === 'p1' ? 'p2' : 'p1';
+  const order = state.profileOrder;
+  const idx = order.indexOf(state.activeProfileId);
+  const nextId = order[(idx + 1) % order.length];
+  selectProfile(nextId);
+}
+
+export function addProfile(name, accentColor = null) {
+  const cleanName = String(name || '').trim().slice(0, 10);
+  if (!cleanName) return null;
+  const id = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+  const color = accentColor || PROFILE_ACCENT_COLORS[state.profileOrder.length % PROFILE_ACCENT_COLORS.length];
+  const prof = createDefaultProfile(id, cleanName, color, 'brown');
+  state.profiles[id] = prof;
+  state.profileOrder.push(id);
+  state.activeProfileId = id;
   emit();
+  return prof;
+}
+
+export function renameProfile(profileId, name) {
+  const prof = state.profiles[profileId];
+  if (!prof) return;
+  const clean = String(name || '').trim().slice(0, 10);
+  if (clean) {
+    prof.name = clean;
+    emit();
+  }
+}
+
+export function deleteProfile(profileId) {
+  if (state.profileOrder.length <= 1) return false;
+  if (!state.profiles[profileId]) return false;
+  delete state.profiles[profileId];
+  state.profileOrder = state.profileOrder.filter((id) => id !== profileId);
+  if (state.activeProfileId === profileId) {
+    state.activeProfileId = state.profileOrder[0];
+  }
+  emit();
+  return true;
 }
 
 export function setProfileNames(name1, name2) {
-  const n1 = String(name1 || '').trim().slice(0, 10) || '제나';
-  const n2 = String(name2 || '').trim().slice(0, 10) || '동생';
-  state.profiles.p1.name = n1;
-  state.profiles.p2.name = n2;
+  const list = getAllProfiles();
+  if (list[0]) list[0].name = String(name1 || '').trim().slice(0, 10) || list[0].name;
+  if (list[1]) list[1].name = String(name2 || '').trim().slice(0, 10) || list[1].name;
   emit();
 }
 
 export function setSelectedSubject(subject) {
   state.selectedSubject = subject;
+  emit();
+}
+
+export function setDifficulty(difficulty) {
+  state.difficulty = difficulty;
   emit();
 }
 
@@ -151,6 +239,18 @@ export function setEyeColor(colorId) {
   emit();
 }
 
+export function setCustomArt(kind, dataUrl) {
+  const p = getActiveProfile();
+  if (kind === 'mask') {
+    p.customMaskData = dataUrl || null;
+    if (p.ownedAccessories.includes('custom_mask')) p.accessory = 'custom_mask';
+  } else if (kind === 'tee') {
+    p.customTeeData = dataUrl || null;
+    if (p.ownedOutfits.includes('custom_tee')) p.outfit = 'custom_tee';
+  }
+  emit();
+}
+
 export function addPoints(amount) {
   const p = getActiveProfile();
   p.points = Math.max(0, p.points + Math.round(amount));
@@ -182,7 +282,6 @@ export function recordLevelClear(levelId, earnedPoints) {
     p.maxUnlockedLevel = levelId + 1;
   }
   p.currentLevel = Math.min(100, levelId + 1);
-  // Every 2 clears grants +1 radar ticket for House Battleship
   if (p.clearedLevels[levelId].clears === 1) {
     p.radarTickets += 1;
   }
@@ -190,12 +289,13 @@ export function recordLevelClear(levelId, earnedPoints) {
 }
 
 export function buyOrEquipAvatarItem(category, item) {
+  const meta = CATEGORY_META[category];
+  if (!meta) return { status: 'invalid' };
   const p = getActiveProfile();
-  const ownedKey = category === 'wig' ? 'ownedWigs' : category === 'outfit' ? 'ownedOutfits' : 'ownedAccessories';
-  const owned = p[ownedKey];
+  const owned = p[meta.ownedKey];
 
   if (owned.includes(item.id)) {
-    p[category] = item.id;
+    p[meta.equipKey] = item.id;
     emit();
     return { status: 'equipped' };
   }
@@ -204,28 +304,25 @@ export function buyOrEquipAvatarItem(category, item) {
   }
   p.points -= item.price;
   owned.push(item.id);
-  p[category] = item.id;
+  p[meta.equipKey] = item.id;
   emit();
   return { status: 'bought' };
 }
 
 export function equipAvatarItem(category, itemId) {
+  const meta = CATEGORY_META[category];
+  if (!meta) return false;
   const p = getActiveProfile();
-  const ownedKey = category === 'wig' ? 'ownedWigs' : category === 'outfit' ? 'ownedOutfits' : 'ownedAccessories';
-  if (!p[ownedKey].includes(itemId)) return false;
-  p[category] = itemId;
+  if (!p[meta.ownedKey].includes(itemId)) return false;
+  p[meta.equipKey] = itemId;
   emit();
   return true;
 }
 
 export function buyFurniture(item) {
   const p = getActiveProfile();
-  if (p.ownedFurniture.includes(item.id)) {
-    return { status: 'owned' };
-  }
-  if (p.points < item.price) {
-    return { status: 'insufficient' };
-  }
+  if (p.ownedFurniture.includes(item.id)) return { status: 'owned' };
+  if (p.points < item.price) return { status: 'insufficient' };
   p.points -= item.price;
   p.ownedFurniture.push(item.id);
   emit();
@@ -273,14 +370,9 @@ export function claimRandomBoxReward(reward) {
   if (!reward) return null;
   const p = getActiveProfile();
   if (reward.kind === 'avatar' && reward.item) {
-    const ownedKey =
-      reward.category === 'wig'
-        ? 'ownedWigs'
-        : reward.category === 'outfit'
-          ? 'ownedOutfits'
-          : 'ownedAccessories';
-    if (!p[ownedKey].includes(reward.item.id)) {
-      p[ownedKey].push(reward.item.id);
+    const meta = CATEGORY_META[reward.category];
+    if (meta && !p[meta.ownedKey].includes(reward.item.id)) {
+      p[meta.ownedKey].push(reward.item.id);
     }
     emit();
     return reward;
@@ -301,7 +393,6 @@ export function claimRandomBoxReward(reward) {
 }
 
 export function getSoloFriendHouse() {
-  // Yeoul (friendly village neighbor) decorated 4x4 house for solo Battleship practice
   return {
     name: '여울이네',
     houseTier: 1,

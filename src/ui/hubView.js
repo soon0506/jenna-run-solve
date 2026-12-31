@@ -1,9 +1,9 @@
-// Hub View — Live animated Avatar + House diorama, Level card, Quiz subject & 3 play modes
+// Hub View (v2): Live animated AC Avatar + House diorama, Subject & Age/Difficulty selectors, 3 Play Modes
 
-import { getState, getActiveProfile, setSelectedSubject, setPlayMode } from '../state/store.js';
+import { getState, getActiveProfile, setSelectedSubject, setDifficulty, setPlayMode } from '../state/store.js';
 import { getLevel } from '../data/worlds.js';
 import { getHouseTier } from '../data/catalog.js';
-import { SUBJECT_LABELS } from '../data/quizzes.js';
+import { SUBJECT_LABELS, DIFFICULTY_TIERS, getDifficultyTier } from '../data/quizzes.js';
 import { drawAvatarFront } from '../render/avatarRenderer.js';
 import { drawHouseExterior } from '../render/houseRenderer.js';
 import { playTap } from '../audio/sfx.js';
@@ -25,6 +25,7 @@ export function renderHubView(container, actions) {
   const profile = getActiveProfile();
   const level = getLevel(profile.currentLevel);
   const house = getHouseTier(profile.houseTier);
+  const diff = getDifficultyTier(st.difficulty);
 
   const modeDescriptions = {
     solo: '혼자 달리며 퀴즈 박스를 풀고, 클리어 랜덤 박스를 모아 집과 아바타를 꾸며요.',
@@ -41,21 +42,21 @@ export function renderHubView(container, actions) {
         </div>
         <span class="house-mini-chip">${escapeHtml(house.name)}</span>
       </div>
-      <canvas class="hub-diorama-canvas" id="hub-diorama-canvas" width="420" height="218"></canvas>
+      <canvas class="hub-diorama-canvas" id="hub-diorama-canvas" width="420" height="158"></canvas>
       <div class="diorama-bottom-bar">
         <div class="diorama-meta">
-          결승선 <strong>${level.distance}m</strong> · 클리어 보상 <strong>+${level.clearReward}P</strong> + 랜덤 박스
+          결승선 <strong>${level.distance}m</strong> · 보상 <strong>+${Math.round(level.clearReward * diff.rewardMult)}P</strong> + 랜덤 박스
         </div>
         <button type="button" class="toy-btn cream small" id="btn-hub-pick-level">장소 선택</button>
       </div>
     </div>
 
     <div class="paper-card">
-      <div class="section-label">
-        <span>오늘의 퀴즈 주제</span>
-        <small>달릴 때 나오는 박스 문제</small>
+      <div class="section-label" style="margin-bottom:6px;">
+        <span>퀴즈 주제 &amp; 나이 난이도</span>
+        <small>${escapeHtml(diff.desc)}</small>
       </div>
-      <div class="chip-row" id="hub-subject-row">
+      <div class="chip-row" id="hub-subject-row" style="margin-bottom:7px;">
         ${Object.entries(SUBJECT_LABELS)
           .map(
             ([key, meta]) => `
@@ -65,10 +66,18 @@ export function renderHubView(container, actions) {
           )
           .join('')}
       </div>
+      <div class="difficulty-strip" id="hub-diff-row" aria-label="나이 난이도 선택">
+        ${DIFFICULTY_TIERS.map(
+          (t) => `
+            <button type="button" class="diff-chip ${st.difficulty === t.id ? 'active' : ''}" data-diff="${t.id}">
+              ${escapeHtml(t.label)}
+            </button>`
+        ).join('')}
+      </div>
     </div>
 
     <div class="paper-card">
-      <div class="section-label">
+      <div class="section-label" style="margin-bottom:6px;">
         <span>어떻게 놀까요?</span>
         <small>한 대에서도, 두 대에서도 OK</small>
       </div>
@@ -95,7 +104,7 @@ export function renderHubView(container, actions) {
           <span class="mode-sub">형제 협동 작전</span>
         </button>
       </div>
-      <p class="hub-note" style="margin-top:9px;">${modeDescriptions[st.playMode]}</p>
+      <p class="hub-note" style="margin-top:8px;">${modeDescriptions[st.playMode]}</p>
     </div>
 
     <div class="hub-cta-row">
@@ -113,6 +122,13 @@ export function renderHubView(container, actions) {
     btn.addEventListener('click', () => {
       playTap();
       setSelectedSubject(btn.dataset.subject);
+    });
+  });
+
+  container.querySelectorAll('[data-diff]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playTap();
+      setDifficulty(btn.dataset.diff);
     });
   });
 
@@ -143,7 +159,6 @@ export function renderHubView(container, actions) {
     actions.goHouseTreasure();
   });
 
-  // Start animated diorama canvas
   const canvas = container.querySelector('#hub-diorama-canvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
@@ -157,7 +172,6 @@ export function renderHubView(container, actions) {
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Sky gradient tinted subtly by current level cluster!
       const pal = level.palette;
       const sky = ctx.createLinearGradient(0, 0, 0, h * 0.66);
       sky.addColorStop(0, pal.skyTop);
@@ -165,11 +179,10 @@ export function renderHubView(container, actions) {
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h * 0.68);
 
-      // Gentle clouds
       ctx.fillStyle = 'rgba(255,255,255,0.82)';
       for (let i = 0; i < 3; i++) {
         const cx = ((i * 170 + dioramaTime * 8) % (w + 100)) - 50;
-        const cy = 44 + (i % 2) * 28;
+        const cy = 40 + (i % 2) * 24;
         ctx.beginPath();
         ctx.ellipse(cx, cy, 30, 12, 0, 0, Math.PI * 2);
         ctx.ellipse(cx - 10, cy - 7, 15, 11, 0, 0, Math.PI * 2);
@@ -177,7 +190,6 @@ export function renderHubView(container, actions) {
         ctx.fill();
       }
 
-      // Rolling sunlit hill
       ctx.fillStyle = pal.ground;
       ctx.beginPath();
       ctx.moveTo(0, h * 0.66);
@@ -188,7 +200,6 @@ export function renderHubView(container, actions) {
       ctx.closePath();
       ctx.fill();
 
-      // Cozy foreground garden path
       ctx.fillStyle = '#F2DEBA';
       ctx.beginPath();
       ctx.moveTo(100, h);
@@ -198,13 +209,11 @@ export function renderHubView(container, actions) {
       ctx.closePath();
       ctx.fill();
 
-      // Draw current house on right
-      drawHouseExterior(ctx, 308, 128, 1.0, profile.houseTier, dioramaTime);
+      drawHouseExterior(ctx, 308, 98, 0.84, profile.houseTier, dioramaTime);
 
-      // Draw active sibling avatar smiling & blinking on left!
       const isBlink = Math.sin(dioramaTime * 0.7) > 0.96;
-      const bob = Math.sin(dioramaTime * 2.2) * 3;
-      drawAvatarFront(ctx, 134, 108, 0.98, profile, {
+      const bob = Math.sin(dioramaTime * 2.2) * 2.5;
+      drawAvatarFront(ctx, 134, 72, 0.78, profile, {
         bob,
         blink: isBlink,
         mood: 'happy',

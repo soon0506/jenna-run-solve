@@ -43,6 +43,9 @@ export class RunnerEngine {
     this.countdownTimer = 0;
     this.invulnTimer = 0;
     this.finishSpinTimer = 0;
+    this.celebrateTimer = 0;
+    this.difficultySpeedMult = 1.0;
+    this.difficultyDensityMult = 1.0;
 
     this.level = null;
     this.avatar = null;
@@ -140,12 +143,15 @@ export class RunnerEngine {
     this.horizonY = h * 0.34;
   }
 
-  start({ level, avatar, mode = 'solo', bluffBoxes = [], coopBriefing = null }) {
+  start({ level, avatar, mode = 'solo', bluffBoxes = [], coopBriefing = null, difficultyMeta = null }) {
     this.level = level;
     this.avatar = avatar;
     this.mode = mode;
     this.bluffBoxes = bluffBoxes;
     this.coopBriefing = coopBriefing;
+    this.difficultySpeedMult = difficultyMeta?.speedMult || 1.0;
+    this.difficultyDensityMult = difficultyMeta?.densityMult || 1.0;
+    this.celebrateTimer = 0;
 
     this.lane = 0;
     this.visualX = 0;
@@ -260,6 +266,14 @@ export class RunnerEngine {
       this.invulnTimer = 1.6;
     }
     this.lastTime = performance.now();
+  }
+
+  triggerCelebrationPose(duration = 1.8) {
+    this.celebrateTimer = duration;
+    this.invulnTimer = Math.max(this.invulnTimer, duration + 0.4);
+    this._spawnPopup('만세!! 최고예요!', '#FFE066');
+    const pp = this._project(this.visualX, this.y, PLAYER_Z);
+    this._spawnBurst(pp.x, pp.y - 52, '#FFE066', 14);
   }
 
   addBonusPoints(amount, label = null) {
@@ -582,12 +596,15 @@ export class RunnerEngine {
     if (this.invulnTimer > 0) {
       this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     }
+    if (this.celebrateTimer > 0) {
+      this.celebrateTimer = Math.max(0, this.celebrateTimer - dt);
+    }
 
-    const speed = WORLD_SPEED_UNITS * this.level.baseSpeed;
+    const speed = WORLD_SPEED_UNITS * this.level.baseSpeed * this.difficultySpeedMult;
     const dz = speed * dt;
     this.scrollZ += dz;
     this.distance += dz * 1.15;
-    this.stride += dt * 11.5 * this.level.baseSpeed;
+    this.stride += dt * 11.5 * this.level.baseSpeed * this.difficultySpeedMult;
 
     // Smooth lane lerp
     const targetX = this.lane * LANE_WIDTH_WORLD;
@@ -811,11 +828,16 @@ export class RunnerEngine {
           bob: Math.abs(Math.sin(this.elapsed * 9)) * -14
         });
       } else {
+        const isJumpingAir = this.y > supportY + 0.25;
+        const jumpLookBack = isJumpingAir && this.y > supportY + 0.55;
         drawAvatarBack(ctx, pPlayer.x, pPlayer.y - 82 * scale, scale, this.avatar, {
           stride: this.stride,
           sliding: this.slideTimer > 0,
-          jumping: this.y > 0.12 && supportY === 0,
-          invulnBlink: this.invulnTimer > 0 && Math.floor(this.invulnTimer * 12) % 2 === 0
+          jumping: isJumpingAir,
+          lookBack: jumpLookBack,
+          celebrate: this.celebrateTimer > 0,
+          time: this.elapsed,
+          invulnBlink: this.invulnTimer > 0 && this.celebrateTimer <= 0 && Math.floor(this.invulnTimer * 12) % 2 === 0
         });
       }
     };

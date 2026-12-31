@@ -92,7 +92,7 @@ export function promptBoxDecision({ subject, level, bluffSlot = null }) {
   });
 }
 
-export function openDeductionQuiz({ subject, levelId, isHard = false, reward = 120 }) {
+export function openDeductionQuiz({ subject, levelId, isHard = false, reward = 120, difficulty = 'lower' }) {
   return new Promise((resolve) => {
     const dlg = document.getElementById('dialog-quiz');
     const chipEl = document.getElementById('quiz-subject-chip');
@@ -104,7 +104,7 @@ export function openDeductionQuiz({ subject, levelId, isHard = false, reward = 1
     const feedbackEl = document.getElementById('quiz-feedback');
     const optionsEl = document.getElementById('quiz-options');
 
-    const q = generateQuizQuestion(subject, levelId, { isHard });
+    const q = generateQuizQuestion(subject, levelId, { isHard, difficulty });
     const subjMeta = SUBJECT_LABELS[q.subject] || SUBJECT_LABELS.math;
 
     let hearts = 3;

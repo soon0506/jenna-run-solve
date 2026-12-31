@@ -4,6 +4,7 @@
 
 import {
   getActiveProfile,
+  getOtherProfiles,
   getSiblingProfile,
   getSoloFriendHouse,
   buyFurniture,
@@ -297,6 +298,7 @@ function startSiblingBattle(sibling) {
 
 function renderBattleSub(body, profile, sibling) {
   if (!battle) {
+    const others = getOtherProfiles();
     body.innerHTML = `
       <div class="paper-card" style="text-align:center; display:flex; flex-direction:column; gap:10px;">
         <h2 style="font-size:21px;">우리 집 보물찾기 (배틀쉽)</h2>
@@ -304,9 +306,14 @@ function renderBattleSub(body, profile, sibling) {
           상대방 방에 숨겨진 <b>비밀 보물 열쇠</b>를 찾아라!<br>
           칸을 누를 때마다 <b>업 앤 다운 거리 힌트</b>와 가구 모양 단서가 나와요.
         </p>
-        <button type="button" class="toy-btn coral big" id="btn-battle-sibling">
-          ${escapeHtml(sibling.name)}네 집에 숨기고 찾기 (2인)
-        </button>
+        ${others
+          .map(
+            (oth) => `
+              <button type="button" class="toy-btn coral big" data-battle-pid="${oth.id}">
+                ${escapeHtml(oth.name)}네 집에 숨기고 찾기 (2인)
+              </button>`
+          )
+          .join('')}
         <button type="button" class="toy-btn secondary" id="btn-battle-npc">
           마을 친구 여울이네 집 연습 (혼자)
         </button>
@@ -317,10 +324,13 @@ function renderBattleSub(body, profile, sibling) {
         <p class="tiny-hint">싸움 걱정 제로! 찾아내면 보물을 함께 나눠 가져요.</p>
       </div>
     `;
-    body.querySelector('#btn-battle-sibling')?.addEventListener('click', () => {
-      playTap();
-      startSiblingBattle(sibling);
-      renderBattleSub(body, getActiveProfile(), getSiblingProfile());
+    body.querySelectorAll('[data-battle-pid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playTap();
+        const target = others.find((p) => p.id === btn.dataset.battlePid) || sibling;
+        startSiblingBattle(target);
+        renderBattleSub(body, getActiveProfile(), getSiblingProfile());
+      });
     });
     body.querySelector('#btn-battle-npc')?.addEventListener('click', () => {
       playTap();

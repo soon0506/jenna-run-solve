@@ -1,8 +1,16 @@
-// Deduction Vault Quiz Engine:
-// - Math: Binary-searchable Up & Down Number Vault (7 ordered candidates -> always solvable within 3 tries!) + Math riddles
-// - Animal: 36 curated animals with 3 progressive clues (habitat -> trait -> 초성)
-// - English: 36 curated words with letter slots revealing on misses
-// - Korean: 36 curated 초성/낱말/속담/반대말 puzzles with 3 progressive clues
+// Deduction Vault Quiz Engine (v2):
+// Supports 5 Age/Difficulty Tiers: kindergarten | lower | upper | teen | adult
+
+import {
+  DIFFICULTY_TIERS,
+  getDifficultyTier,
+  KINDERGARTEN_BANK,
+  UPPER_BANK,
+  TEEN_BANK,
+  ADULT_BANK
+} from './quizBanksExtra.js';
+
+export { DIFFICULTY_TIERS, getDifficultyTier };
 
 export const SUBJECT_LABELS = {
   math: { label: '수학', chip: '수학 금고' },
@@ -96,11 +104,11 @@ export const KOREAN_BANK = [
   { id: 'k03', prompt: '‘무겁다’의 반대말은 무엇일까요?', answer: '가볍다', clue2: '깃털처럼 솜사탕처럼 들기 쉬워요.', clue3: '초성: ㄱㅂㄷ', pool: ['가볍다', '작다', '얇다', '짧다', '부드럽다', '약하다'] },
   { id: 'k04', prompt: '초성 퀴즈! [ㅁㅈㄱ] — 비가 그친 뒤 하늘에 떠요.', answer: '무지개', clue2: '일곱 가지 색으로 반짝여요.', clue3: '첫 글자: 무', pool: ['무지개', '미끄럼', '물줄기', '민들레', '모래성', '무선기'] },
   { id: 'k05', prompt: '초성 퀴즈! [ㅅㅂㄱ] — 달콤하고 시원한 여름 과일!', answer: '수박', clue2: '겉은 초록 줄무늬, 속은 빨개요.', clue3: '두 글자 낱말이에요.', pool: ['수박', '살구', '석류', '산딸기', '사과', '수수'] },
-  { id: 'k06', prompt: '초성 퀴즈! [ㅎㄱㅇ] — 소중한 친구와 함께 놀러 가는 곳!', answer: '놀이터', clue2: '미끄럼틀과 그네, 시소가 있어요.', clue3: '초성: ㄴㅇㅌ (바뀐 문제: ㄱㄹ, ㅅㅅ)', pool: ['놀이터', '도서관', '박물관', '식물원', '정류장', '우체국'] },
+  { id: 'k06', prompt: '초성 퀴즈! [ㄴㅇㅌ] — 미끄럼틀과 그네가 있는 신나는 곳!', answer: '놀이터', clue2: '미끄럼틀과 그네, 시소가 있어요.', clue3: '첫 글자: 놀', pool: ['놀이터', '도서관', '박물관', '식물원', '정류장', '우체국'] },
   { id: 'k07', prompt: '초성 퀴즈! [ㄱㅇㅈ] — 주인을 보고 꼬리를 흔들며 반겨요.', answer: '강아지', clue2: '멍멍 하고 짖는 귀여운 가족이에요.', clue3: '첫 글자: 강', pool: ['강아지', '고양이', '개구리', '기러기', '구렁이', '고래'] },
   { id: 'k08', prompt: '초성 퀴즈! [ㄷㅅㄱ] — 조용히 많은 책을 빌려 읽는 곳!', answer: '도서관', clue2: '동화책이 높은 책장에 가득해요.', clue3: '첫 글자: 도', pool: ['도서관', '동사무소', '대공원', '단팥빵', '다락방', '등산로'] },
   { id: 'k09', prompt: '초성 퀴즈! [ㅇㅅㄲ] — 빗방울을 막아주는 고마운 물건!', answer: '우산', clue2: '비 오는 날 활짝 펼쳐서 써요.', clue3: '첫 글자: 우', pool: ['우산', '양산', '우비', '장화', '모자', '수건'] },
-  { id: 'k10', prompt: '초성 퀴즈! [ㅂㄱㅇ] — 하늘을 나는 멋지고 큰 새!', answer: '독수리', clue2: '날카로운 눈으로 멀리까지 잘 봐요.', clue3: '초성: ㄷㅅㄹ', pool: ['독수리', '비둘기', '까치', '참새', '부엉이', '갈매기'] },
+  { id: 'k10', prompt: '초성 퀴즈! [ㄷㅅㄹ] — 하늘을 나는 멋지고 큰 새!', answer: '독수리', clue2: '날카로운 눈으로 멀리까지 잘 봐요.', clue3: '초성: ㄷㅅㄹ', pool: ['독수리', '비둘기', '까치', '참새', '부엉이', '갈매기'] },
   { id: 'k11', prompt: '속담 완성! “시작이 (   )이다.”', answer: '반', clue2: '용기 있게 출발하면 이미 절반을 해낸 거예요.', clue3: '초성: ㅂ (한 글자)', pool: ['반', '끝', '꿈', '복', '길', '별'] },
   { id: 'k12', prompt: '속담 완성! “가는 말이 고와야 (   ) 말이 곱다.”', answer: '오는', clue2: '내가 다정하게 말하면 친구도 다정하게 대답해요.', clue3: '초성: ㅇㄴ', pool: ['오는', '큰', '작은', '빠른', '웃는', '긴'] },
   { id: 'k13', prompt: '속담 완성! “원숭이도 (   )에서 떨어진다.”', answer: '나무', clue2: '잘하는 사람도 가끔 실수할 때가 있어요.', clue3: '초성: ㄴㅁ', pool: ['나무', '하늘', '바위', '구름', '지붕', '의자'] },
@@ -109,39 +117,25 @@ export const KOREAN_BANK = [
   { id: 'k16', prompt: '‘기쁘다’와 뜻이 가장 비슷한 말은?', answer: '즐겁다', clue2: '좋은 선물을 받았을 때 마음이에요.', clue3: '초성: ㅈㄱㄷ', pool: ['즐겁다', '슬프다', '졸리다', '놀랍다', '배고프다', '아쉽다'] },
   { id: 'k17', prompt: '초성 퀴즈! [ㅂㅎㄱ] — 구름 위를 날아 다른 나라로 가요.', answer: '비행기', clue2: '커다란 양 날개와 창문이 많아요.', clue3: '첫 글자: 비', pool: ['비행기', '백조', '번개', '방울토마토', '배낭', '붕어빵'] },
   { id: 'k18', prompt: '초성 퀴즈! [ㅎㅂㄱ] — 빵 사이에 패티와 채소가 쏙!', answer: '햄버거', clue2: '두 손으로 크게 잡고 냠냠 먹어요.', clue3: '첫 글자: 햄', pool: ['햄버거', '호떡', '하모니카', '해바라기', '핫도그', '호박죽'] },
-  { id: 'k19', prompt: '초성 퀴즈! [ㅇㄹㅅㄱ] — 반짝이는 꽃으로 만든 머리 장식!', answer: '화관', clue2: '동물의 숲 캐릭터도 자주 쓰고 다녀요.', clue3: '초성: ㅎㄱ', pool: ['화관', '리본', '왕관', '모자', '핀', '목도리'] },
+  { id: 'k19', prompt: '초성 퀴즈! [ㅎㄱ] — 알록달록 꽃으로 만든 머리 장식!', answer: '화관', clue2: '동물의 숲 캐릭터도 자주 쓰고 다녀요.', clue3: '초성: ㅎㄱ', pool: ['화관', '리본', '왕관', '모자', '핀', '목도리'] },
   { id: 'k20', prompt: '‘달콤하다’의 반대말에 가장 가까운 것은?', answer: '쓰다', clue2: '약이나 짙은 코코아 가루 맛이에요.', clue3: '초성: ㅆㄷ', pool: ['쓰다', '싱겁다', '고소하다', '차갑다', '시원하다', '부드럽다'] },
-  { id: 'k21', prompt: '초성 퀴즈! [ㄱㅁㅈ] — 길거리를 걸을 때 꼭 건너야 하는 줄무늬 길!', answer: '횡단보도', clue2: '초록불일 때 손을 들고 건너요.', clue3: '초성: ㅎㄷㅂㄷ', pool: ['횡단보도', '골목길', '고속도로', '구름다리', '지하철', '보도블록'] },
-  { id: 'k22', prompt: '초성 퀴즈! [ㅅㅁㅅ] — 눈사람을 만들 때 코로 꽂는 주황 채소!', answer: '당근', clue2: '토끼가 아주 좋아하는 아삭한 채소예요.', clue3: '초성: ㄷㄱ', pool: ['당근', '오이', '호박', '감자', '무', '토마토'] },
+  { id: 'k21', prompt: '초성 퀴즈! [ㅎㄷㅂㄷ] — 길거리에서 안전하게 건너는 줄무늬 길!', answer: '횡단보도', clue2: '초록불일 때 손을 들고 건너요.', clue3: '초성: ㅎㄷㅂㄷ', pool: ['횡단보도', '골목길', '고속도로', '구름다리', '지하철', '보도블록'] },
+  { id: 'k22', prompt: '초성 퀴즈! [ㄷㄱ] — 눈사람 코로 꽂는 주황색 채소!', answer: '당근', clue2: '토끼가 아주 좋아하는 아삭한 채소예요.', clue3: '초성: ㄷㄱ', pool: ['당근', '오이', '호박', '감자', '무', '토마토'] },
   { id: 'k23', prompt: '‘밝다’의 반대말은 무엇일까요?', answer: '어둡다', clue2: '밤에 불을 다 껐을 때 모습이에요.', clue3: '초성: ㅇㄷㄷ', pool: ['어둡다', '조용하다', '시끄럽다', '좁다', '얕다', '흐리다'] },
   { id: 'k24', prompt: '순우리말 맞히기! ‘해가 지고 어둑해질 무렵의 하늘’을 뭐라 할까요?', answer: '노을', clue2: '하늘이 주황빛과 분홍빛으로 물들어요.', clue3: '초성: ㄴㅇ', pool: ['노을', '새벽', '안개', '이슬', '바람', '구름'] },
-  { id: 'k25', prompt: '초성 퀴즈! [ㄱㅌㄹ] — 밤하늘에 반짝이는 꼬리 달린 별!', answer: '별똥별', clue2: '떨어질 때 소원을 빌기도 해요.', clue3: '초성: ㅂㄸㅂ', pool: ['별똥별', '구름', '보름달', '은하수', '무지개', '오로라'] },
+  { id: 'k25', prompt: '초성 퀴즈! [ㅂㄸㅂ] — 밤하늘에 반짝이는 꼬리 달린 별!', answer: '별똥별', clue2: '떨어질 때 소원을 빌기도 해요.', clue3: '초성: ㅂㄸㅂ', pool: ['별똥별', '구름', '보름달', '은하수', '무지개', '오로라'] },
   { id: 'k26', prompt: '‘크다’의 반대말은 무엇일까요?', answer: '작다', clue2: '개미나 무당벌레처럼 앙증맞은 크기예요.', clue3: '초성: ㅈㄷ', pool: ['작다', '짧다', '낮다', '얇다', '가늘다', '좁다'] },
-  { id: 'k27', prompt: '초성 퀴즈! [ㅊㅇㄹ] — 치카치카! 이를 닦을 때 쓰는 솔!', answer: '칫솔', clue2: '치약을 짜서 윗니 아랫니 깨끗이 닦아요.', clue3: '초성: ㅊㅅ', pool: ['칫솔', '치약', '빗자루', '수건', '비누', '컵'] },
+  { id: 'k27', prompt: '초성 퀴즈! [ㅊㅅ] — 치카치카! 이를 닦을 때 쓰는 솔!', answer: '칫솔', clue2: '치약을 짜서 윗니 아랫니 깨끗이 닦아요.', clue3: '초성: ㅊㅅ', pool: ['칫솔', '치약', '빗자루', '수건', '비누', '컵'] },
   { id: 'k28', prompt: '속담 완성! “백지장도 (   )면 낫다.”', answer: '맞들', clue2: '가벼운 종이도 친구와 함께 들면 훨씬 쉬워요.', clue3: '초성: ㅁㄷ', pool: ['맞들', '접으', '그리', '밀어', '버리', '던지'] },
-  { id: 'k29', prompt: '초성 퀴즈! [ㅂㅋ] — 바다 위 높은 곳에서 배에게 불빛을 비춰요.', answer: '등대', clue2: '밤에 항해하는 배의 길을 알려줘요.', clue3: '초성: ㄷㄷ', pool: ['등대', '돛대', '부두', '섬', '파도', '항구'] },
+  { id: 'k29', prompt: '초성 퀴즈! [ㄷㄷ] — 바다 위 높은 곳에서 배에게 불빛을 비춰요.', answer: '등대', clue2: '밤에 항해하는 배의 길을 알려줘요.', clue3: '초성: ㄷㄷ', pool: ['등대', '돛대', '부두', '섬', '파도', '항구'] },
   { id: 'k30', prompt: '‘열다’의 반대말은 무엇일까요?', answer: '닫다', clue2: '방에서 나올 때 문을 살며시 (   )요.', clue3: '초성: ㄷㄷ', pool: ['닫다', '켜다', '놓다', '잡다', '밀다', '들다'] },
-  { id: 'k31', prompt: '초성 퀴즈! [ㅅㅈㄱ] — 사진으로 멋진 순간을 찰칵 남겨요.', answer: '카메라', clue2: '웃는 얼굴을 기억으로 남겨줘요.', clue3: '초성: ㅋㅁㄹ', pool: ['카메라', '시계', '라디오', '텔레비전', '마이크', '우산'] },
+  { id: 'k31', prompt: '초성 퀴즈! [ㅋㅁㄹ] — 멋진 순간을 찰칵 남겨요.', answer: '카메라', clue2: '웃는 얼굴을 기억으로 남겨줘요.', clue3: '초성: ㅋㅁㄹ', pool: ['카메라', '시계', '라디오', '텔레비전', '마이크', '우산'] },
   { id: 'k32', prompt: '‘질문’과 짝이 되는 반대 개념의 말은?', answer: '대답', clue2: '누가 물어보면 친절하게 알려주는 말이에요.', clue3: '초성: ㄷㄷ', pool: ['대답', '약속', '부탁', '거절', '칭찬', '인사'] },
   { id: 'k33', prompt: '초성 퀴즈! [ㅈㄷㅊ] — 바퀴 4개로 부릉부릉 도로를 달려요.', answer: '자동차', clue2: '우리 게임에서는 지붕 위로 점프해 올라갈 수 있어요!', clue3: '초성: ㅈㄷㅊ', pool: ['자동차', '자전거', '비행기', '열기구', '스케이트', '배'] },
   { id: 'k34', prompt: '초성 퀴즈! [ㅌㅌ] — 캠핑할 때 들판에 세우는 첫 번째 집!', answer: '텐트', clue2: '우리 게임에서 처음 시작하는 집이에요.', clue3: '초성: ㅌㅌ', pool: ['텐트', '성', '아파트', '오두막', '이글루', '기차'] },
   { id: 'k35', prompt: '‘시작’의 반대말은 무엇일까요?', answer: '끝', clue2: '결승선에 도착하면 모험이 (   )나요.', clue3: '초성: ㄲ', pool: ['끝', '중간', '처음', '안쪽', '바깥', '앞'] },
-  { id: 'k36', prompt: '초성 퀴즈! [ㅁㄱㅂ] — 비가 갠 뒤 풀밭에 옹기종기 솟아나는 친구!', answer: '버섯', clue2: '우산처럼 동그란 갓을 쓰고 있어요.', clue3: '초성: ㅂㅅ', pool: ['버섯', '도토리', '솔방울', '클로버', '호박', '딸기'] }
+  { id: 'k36', prompt: '초성 퀴즈! [ㅂㅅ] — 우산처럼 동그란 갓을 쓰고 숲속에 자라요.', answer: '버섯', clue2: '우산처럼 동그란 갓을 쓰고 있어요.', clue3: '초성: ㅂㅅ', pool: ['버섯', '도토리', '솔방울', '클로버', '호박', '딸기'] }
 ];
-
-// Clean up any typo prompts in KOREAN_BANK so initial clues always match answer perfectly
-KOREAN_BANK[5].prompt = '초성 퀴즈! [ㄴㅇㅌ] — 미끄럼틀과 그네가 있는 신나는 곳!';
-KOREAN_BANK[5].clue3 = '첫 글자: 놀';
-KOREAN_BANK[9].prompt = '초성 퀴즈! [ㄷㅅㄹ] — 하늘을 나는 멋지고 큰 새!';
-KOREAN_BANK[16].prompt = '초성 퀴즈! [ㅂㅎㄱ] — 구름 위를 날아 다른 나라로 가요.';
-KOREAN_BANK[18].prompt = '초성 퀴즈! [ㅎㄱ] — 알록달록 꽃으로 만든 머리 장식!';
-KOREAN_BANK[20].prompt = '초성 퀴즈! [ㅎㄷㅂㄷ] — 길거리에서 안전하게 건너는 줄무늬 길!';
-KOREAN_BANK[21].prompt = '초성 퀴즈! [ㄷㄱ] — 눈사람 코로 꽂는 주황색 채소!';
-KOREAN_BANK[24].prompt = '초성 퀴즈! [ㅂㄸㅂ] — 밤하늘에 반짝이는 꼬리 달린 별!';
-KOREAN_BANK[26].prompt = '초성 퀴즈! [ㅊㅅ] — 치카치카! 이를 닦을 때 쓰는 솔!';
-KOREAN_BANK[28].prompt = '초성 퀴즈! [ㄷㄷ] — 바다 위 높은 곳에서 배에게 불빛을 비춰요.';
-KOREAN_BANK[30].prompt = '초성 퀴즈! [ㅋㅁㄹ] — 멋진 순간을 찰칵 남겨요.';
-KOREAN_BANK[35].prompt = '초성 퀴즈! [ㅂㅅ] — 우산처럼 동그란 갓을 쓰고 숲속에 자라요.';
 
 export const MATH_RIDDLE_BANK = [
   { id: 'm01', prompt: '사과가 5개 있었는데 3개를 더 받고, 2개를 먹었어요. 몇 개 남았을까요?', answer: '6개', options: ['4개', '5개', '6개', '7개', '8개', '3개'], clue2: '5 + 3 = 8에서 2개를 빼보세요.', clue3: '정답은 짝수이고 5보다 1 커요.' },
@@ -161,7 +155,7 @@ export const MATH_RIDDLE_BANK = [
   { id: 'm15', prompt: '3 × 4는 얼마일까요?', answer: '12', options: ['7', '9', '10', '11', '12', '14'], clue2: '4를 3번 더하면 같아요.', clue3: '4 + 4 + 4 = ?' },
   { id: 'm16', prompt: '20에서 7을 빼면 얼마일까요?', answer: '13', options: ['11', '12', '13', '14', '15', '16'], clue2: '10에서 7을 빼면 3, 남은 10을 더해봐요.', clue3: '10 + 3이에요.' },
   { id: 'm17', prompt: '5 × 5는 얼마일까요?', answer: '25', options: ['15', '20', '22', '24', '25', '30'], clue2: '5씩 5번 뛰어 세기!', clue3: '5, 10, 15, 20, 다음 수!' },
-  { id: 'm18', prompt: '달걀 1판은 아니지만, 6개짜리 상자 2개면 몇 개?', answer: '12개', options: ['8개', '10개', '12개', '14개', '16개', '18개'], clue2: '6 + 6을 계산해 보세요.', clue3: '10보다 2 커요.' }
+  { id: 'm18', prompt: '6개짜리 상자 2개면 모두 몇 개일까요?', answer: '12개', options: ['8개', '10개', '12개', '14개', '16개', '18개'], clue2: '6 + 6을 계산해 보세요.', clue3: '10보다 2 커요.' }
 ];
 
 const recentIds = new Set();
@@ -171,7 +165,7 @@ function pickFresh(list, rng) {
   const pool = fresh.length > 0 ? fresh : list;
   const chosen = pool[Math.floor(rng() * pool.length)];
   recentIds.add(chosen.id);
-  if (recentIds.size > 18) {
+  if (recentIds.size > 20) {
     const first = recentIds.values().next().value;
     recentIds.delete(first);
   }
@@ -187,26 +181,31 @@ function shuffle(arr, rng) {
   return out;
 }
 
-export function buildUpDownQuestion(levelId = 1, isHard = false, rng = Math.random) {
-  // Always 7 ordered candidates -> with binary search (Up/Down feedback),
-  // any thinking player solves it in <= 3 tries (at most 2 misses)!
-  const stepOptions = isHard ? [3, 4, 5, 7] : levelId <= 15 ? [2, 3, 5] : [3, 4, 5, 6];
-  const step = stepOptions[Math.floor(rng() * stepOptions.length)];
-  const baseMin = isHard ? 15 : 4;
-  const start = baseMin + Math.floor(rng() * (Math.min(50, 10 + Math.floor(levelId / 2))));
+export function buildUpDownQuestion(levelId = 1, isHard = false, rng = Math.random, difficulty = 'lower') {
+  const tierSteps = {
+    kindergarten: [1, 2],
+    lower: [2, 3, 5],
+    upper: [3, 4, 6, 7],
+    teen: [7, 9, 11, 13],
+    adult: [11, 13, 17, 19]
+  };
+  const steps = tierSteps[difficulty] || tierSteps.lower;
+  const step = steps[Math.floor(rng() * steps.length)];
+  const baseMin = difficulty === 'kindergarten' ? 1 : difficulty === 'adult' ? 31 : difficulty === 'teen' ? 19 : isHard ? 15 : 4;
+  const start = baseMin + Math.floor(rng() * (difficulty === 'kindergarten' ? 5 : difficulty === 'adult' ? 60 : Math.min(45, 10 + Math.floor(levelId / 2))));
   const candidates = [];
   for (let i = 0; i < 7; i++) {
     candidates.push(start + i * step);
   }
-  const targetIdx = Math.floor(rng() * candidates.length);
-  const target = candidates[targetIdx];
+  const target = candidates[Math.floor(rng() * candidates.length)];
   const isEven = target % 2 === 0;
   return {
-    id: `ud_${start}_${step}_${target}`,
+    id: `ud_${difficulty}_${start}_${step}_${target}`,
     subject: 'math',
+    difficulty,
     type: 'updown',
     title: '업 & 다운 숫자 금고!',
-    prompt: `금고에 숨겨진 비밀 숫자는 몇일까요? (틀리면 UP / DOWN 힌트가 나와요!)`,
+    prompt: '금고에 숨겨진 비밀 숫자는 몇일까요? (틀리면 UP / DOWN 힌트!)',
     candidates,
     target,
     answer: String(target),
@@ -214,149 +213,180 @@ export function buildUpDownQuestion(levelId = 1, isHard = false, rng = Math.rand
     maxVal: candidates[candidates.length - 1],
     initialClue: `${candidates[0]} ~ ${candidates[candidates.length - 1]} 사이의 ${step}씩 커지는 숫자예요.`,
     missClues: [
-      `힌트 1: 가운데 숫자부터 찍으면 반씩 확 줄일 수 있어요!`,
+      '힌트 1: 가운데 숫자를 먼저 고르면 반씩 줄일 수 있어요!',
       `힌트 2: 비밀 숫자는 ${isEven ? '짝수' : '홀수'}예요!`
     ]
   };
 }
 
+function makeBankEnglish(bank, subject, difficulty, title, rng) {
+  const q = pickFresh(bank, rng);
+  const distractors = shuffle(bank.filter((it) => it.id !== q.id).map((it) => it.word), rng).slice(0, 5);
+  return {
+    id: q.id,
+    subject,
+    difficulty,
+    type: 'english',
+    title,
+    prompt: `뜻이 ‘${q.ko}’인 영어 낱말은 무엇일까요?`,
+    word: q.word,
+    answer: q.word,
+    options: shuffle([q.word, ...distractors], rng),
+    initialClue: `분류: ${q.category} · ${q.word.length}글자`,
+    missClues: [
+      `힌트 1: ${q.hint} (첫 글자가 열렸어요!)`,
+      '힌트 2: 글자가 더 열렸어요! 옆 사람과 같이 맞혀보세요.'
+    ]
+  };
+}
+
+function makeChoiceItem(q, subject, difficulty, title, rng) {
+  return {
+    id: q.id,
+    subject,
+    difficulty,
+    type: 'choice',
+    title,
+    prompt: q.prompt,
+    answer: q.answer,
+    options: shuffle(q.options || q.pool, rng),
+    initialClue: null,
+    missClues: [`힌트 1: ${q.clue2}`, `힌트 2: ${q.clue3}`]
+  };
+}
+
+function generateMathArithmetic(difficulty, levelId, isHard, rng) {
+  if (difficulty === 'kindergarten') {
+    const a = 1 + Math.floor(rng() * 5);
+    const b = 1 + Math.floor(rng() * 4);
+    const ans = a + b;
+    const set = new Set([ans]);
+    for (const off of [-2, -1, 1, 2, 3]) if (ans + off >= 1) set.add(ans + off);
+    return {
+      id: `kmath_${a}_${b}`, subject: 'math', difficulty, type: 'choice',
+      title: '유치원 숫자 놀이', prompt: `${a} + ${b} = ?`, answer: String(ans),
+      options: shuffle([...set].slice(0, 6).map(String), rng),
+      initialClue: '손가락으로 세어보아요!',
+      missClues: [`힌트 1: ${a}에서 ${b}개 더 세어봐요.`, `힌트 2: ${Math.max(1, ans - 1)}와 ${ans + 1} 사이의 숫자예요.`]
+    };
+  }
+  if (difficulty === 'adult') {
+    const a = 12 + Math.floor(rng() * 18);
+    const b = 7 + Math.floor(rng() * 12);
+    const c = 15 + Math.floor(rng() * 40);
+    const ans = a * b - c;
+    const set = new Set([ans]);
+    for (const off of [-10, -5, -2, 2, 5, 10]) set.add(ans + off);
+    return {
+      id: `amath_${a}_${b}_${c}`, subject: 'math', difficulty, type: 'choice',
+      title: '성인 두뇌 계산', prompt: `${a} × ${b} - ${c} = ?`, answer: String(ans),
+      options: shuffle([...set].slice(0, 6).map(String), rng),
+      initialClue: null,
+      missClues: [`힌트 1: ${a} × ${b} = ${a * b}입니다.`, `힌트 2: 정답은 ${ans % 2 === 0 ? '짝수' : '홀수'}예요.`]
+    };
+  }
+  if (difficulty === 'teen') {
+    const a = 7 + Math.floor(rng() * 11);
+    const b = 4 + Math.floor(rng() * 9);
+    const ans = a * b;
+    const set = new Set([ans]);
+    for (const off of [-a, a, -b, b, -3, 3, 2]) if (ans + off > 0) set.add(ans + off);
+    return {
+      id: `tmath_${a}_${b}`, subject: 'math', difficulty, type: 'choice',
+      title: '중·고등 수학 금고', prompt: `${a} × ${b} = ?`, answer: String(ans),
+      options: shuffle([...set].slice(0, 6).map(String), rng),
+      initialClue: null,
+      missClues: [`힌트 1: 끝자리 숫자는 ${ans % 10}입니다.`, `힌트 2: ${ans - 10} ~ ${ans + 10} 사이예요.`]
+    };
+  }
+  const maxN = Math.min(45, (difficulty === 'upper' ? 25 : 10) + Math.floor(levelId * 0.4) + (isHard ? 10 : 0));
+  const useMul = difficulty === 'upper' || (levelId >= 8 && rng() < 0.4);
+  if (useMul) {
+    const a = 2 + Math.floor(rng() * (difficulty === 'upper' ? 8 : 5));
+    const b = 2 + Math.floor(rng() * (difficulty === 'upper' ? 8 : 6));
+    const ans = a * b;
+    const set = new Set([ans]);
+    for (const off of [-a, a, -b, b, -2, 2, 1]) if (set.size < 6 && ans + off > 0) set.add(ans + off);
+    return {
+      id: `mul_${difficulty}_${a}_${b}`, subject: 'math', difficulty, type: 'choice',
+      title: '수학 계산 금고', prompt: `${a} × ${b} = ?`, answer: String(ans),
+      options: shuffle([...set].map(String), rng),
+      initialClue: null,
+      missClues: [`힌트 1: ${b}를 ${a}번 더하는 것과 같아요.`, `힌트 2: ${ans % 2 === 0 ? '짝수' : '홀수'}예요.`]
+    };
+  }
+  const isAdd = rng() < 0.55;
+  let a = 3 + Math.floor(rng() * maxN);
+  let b = 2 + Math.floor(rng() * Math.max(6, Math.floor(maxN * 0.7)));
+  if (!isAdd && b > a) [a, b] = [b, a];
+  const ans = isAdd ? a + b : a - b;
+  const set = new Set([ans]);
+  for (const off of [-3, -2, -1, 1, 2, 3, 4]) if (set.size < 6 && ans + off >= 0) set.add(ans + off);
+  return {
+    id: `arith_${a}_${b}_${isAdd}`, subject: 'math', difficulty, type: 'choice',
+    title: '수학 계산 금고', prompt: `${a} ${isAdd ? '+' : '-'} ${b} = ?`, answer: String(ans),
+    options: shuffle([...set].map(String), rng),
+    initialClue: null,
+    missClues: [isAdd ? `힌트 1: ${a}에서 ${b}만큼 큰 수예요.` : `힌트 1: ${b}에 몇을 더하면 ${a}일까요?`, `힌트 2: ${ans % 2 === 0 ? '짝수' : '홀수'}예요.`]
+  };
+}
+
 export function generateQuizQuestion(subject = 'math', levelId = 1, options = {}, rng = Math.random) {
   const isHard = Boolean(options.isHard);
+  const difficulty = options.difficulty || 'lower';
   let actual = subject;
   if (subject === 'mixed') {
     const subs = ['math', 'animal', 'english', 'korean'];
     actual = subs[Math.floor(rng() * subs.length)];
   }
 
+  const extraByTier = {
+    kindergarten: KINDERGARTEN_BANK,
+    upper: UPPER_BANK,
+    teen: TEEN_BANK,
+    adult: ADULT_BANK
+  };
+  const extra = extraByTier[difficulty];
+
   if (actual === 'math') {
-    // 55% Up & Down Number Vault, 45% Math Riddle / Arithmetic
-    if (rng() < 0.55) {
-      return buildUpDownQuestion(levelId, isHard, rng);
+    if (rng() < 0.45) return buildUpDownQuestion(levelId, isHard, rng, difficulty);
+    if (extra?.math?.length && rng() < 0.65) {
+      return makeChoiceItem(pickFresh(extra.math, rng), 'math', difficulty, `${getDifficultyTier(difficulty).label} 수학 퀴즈`, rng);
     }
-    const useBank = rng() < 0.55 && !isHard;
-    if (useBank) {
-      const q = pickFresh(MATH_RIDDLE_BANK, rng);
-      return {
-        id: q.id,
-        subject: 'math',
-        type: 'choice',
-        title: '수학 추리 퀴즈',
-        prompt: q.prompt,
-        answer: q.answer,
-        options: shuffle(q.options, rng),
-        initialClue: null,
-        missClues: [q.clue2, q.clue3]
-      };
+    if (difficulty === 'lower' && rng() < 0.5 && !isHard) {
+      return makeChoiceItem(pickFresh(MATH_RIDDLE_BANK, rng), 'math', difficulty, '수학 추리 퀴즈', rng);
     }
-    // Dynamic arithmetic scaled to level
-    const maxN = Math.min(45, 10 + Math.floor(levelId * 0.4) + (isHard ? 12 : 0));
-    const useMul = levelId >= 8 && rng() < 0.4;
-    if (useMul) {
-      const a = 2 + Math.floor(rng() * (isHard ? 7 : 5));
-      const b = 2 + Math.floor(rng() * (isHard ? 7 : 6));
-      const ans = a * b;
-      const set = new Set([ans]);
-      const offsets = [-a, a, -b, b, -2, 2, 1, -1, 3];
-      for (const off of offsets) {
-        if (set.size >= 6) break;
-        if (ans + off > 0) set.add(ans + off);
-      }
-      return {
-        id: `mul_${a}_${b}`,
-        subject: 'math',
-        type: 'choice',
-        title: '수학 계산 금고',
-        prompt: `${a} × ${b} = ?`,
-        answer: String(ans),
-        options: shuffle([...set].map(String), rng),
-        initialClue: null,
-        missClues: [
-          `힌트 1: ${b}를 ${a}번 더하는 것과 같아요!`,
-          `힌트 2: 정답은 ${ans % 2 === 0 ? '짝수' : '홀수'}이고 ${Math.max(1, ans - 2)} ~ ${ans + 2} 사이에 있어요.`
-        ]
-      };
-    }
-    const isAdd = rng() < 0.55;
-    let a = 3 + Math.floor(rng() * maxN);
-    let b = 2 + Math.floor(rng() * Math.max(6, Math.floor(maxN * 0.7)));
-    if (!isAdd && b > a) [a, b] = [b, a];
-    const ans = isAdd ? a + b : a - b;
-    const set = new Set([ans]);
-    for (const off of [-3, -2, -1, 1, 2, 3, 4, 5]) {
-      if (set.size >= 6) break;
-      if (ans + off >= 0) set.add(ans + off);
-    }
-    return {
-      id: `arith_${isAdd ? 'add' : 'sub'}_${a}_${b}`,
-      subject: 'math',
-      type: 'choice',
-      title: '수학 계산 금고',
-      prompt: `${a} ${isAdd ? '+' : '-'} ${b} = ?`,
-      answer: String(ans),
-      options: shuffle([...set].map(String), rng),
-      initialClue: null,
-      missClues: [
-        isAdd
-          ? `힌트 1: ${a}에서 ${b}만큼 큰 수를 찾아보세요.`
-          : `힌트 1: ${b}에 몇을 더하면 ${a}가 될까요?`,
-        `힌트 2: 정답은 ${ans % 2 === 0 ? '짝수' : '홀수'}이고, ${Math.max(0, ans - 2)} ~ ${ans + 2} 사이에 있어요!`
-      ]
-    };
+    return generateMathArithmetic(difficulty, levelId, isHard, rng);
   }
 
   if (actual === 'animal') {
+    if (extra?.animal?.length) {
+      return makeChoiceItem(pickFresh(extra.animal, rng), 'animal', difficulty, `${getDifficultyTier(difficulty).label} 동물 탐정`, rng);
+    }
     const q = pickFresh(ANIMAL_BANK, rng);
-    const distractors = shuffle(
-      ANIMAL_BANK.filter((item) => item.id !== q.id).map((item) => item.answer),
-      rng
-    ).slice(0, 5);
+    const distractors = shuffle(ANIMAL_BANK.filter((it) => it.id !== q.id).map((it) => it.answer), rng).slice(0, 5);
     return {
-      id: q.id,
-      subject: 'animal',
-      type: 'choice',
-      title: '스무고개 동물 탐정',
-      prompt: q.clue1,
-      answer: q.answer,
-      options: shuffle([q.answer, ...distractors], rng),
-      initialClue: '나는 어떤 동물일까요?',
-      missClues: [`힌트 1: ${q.clue2}`, `힌트 2: ${q.clue3}`]
+      id: q.id, subject: 'animal', difficulty, type: 'choice', title: '스무고개 동물 탐정',
+      prompt: q.clue1, answer: q.answer, options: shuffle([q.answer, ...distractors], rng),
+      initialClue: '나는 어떤 동물일까요?', missClues: [`힌트 1: ${q.clue2}`, `힌트 2: ${q.clue3}`]
     };
   }
 
   if (actual === 'english') {
-    const q = pickFresh(ENGLISH_BANK, rng);
-    const distractors = shuffle(
-      ENGLISH_BANK.filter((item) => item.id !== q.id).map((item) => item.word),
-      rng
-    ).slice(0, 5);
-    return {
-      id: q.id,
-      subject: 'english',
-      type: 'english',
-      title: '영어 낱말 슬롯 퀴즈',
-      prompt: `뜻이 ‘${q.ko}’인 영어 낱말은 무엇일까요?`,
-      word: q.word,
-      answer: q.word,
-      options: shuffle([q.word, ...distractors], rng),
-      initialClue: `분류: ${q.category} · ${q.word.length}글자`,
-      missClues: [
-        `힌트 1: ${q.hint} (첫 글자가 열렸어요!)`,
-        `힌트 2: 글자가 더 열렸어요! 옆 형제와 같이 맞혀보세요.`
-      ]
-    };
+    if (extra?.english?.length) {
+      return makeBankEnglish(extra.english, 'english', difficulty, `${getDifficultyTier(difficulty).label} 영어 낱말`, rng);
+    }
+    return makeBankEnglish(ENGLISH_BANK, 'english', difficulty, '영어 낱말 슬롯 퀴즈', rng);
   }
 
   // Korean
+  if (extra?.korean?.length) {
+    return makeChoiceItem(pickFresh(extra.korean, rng), 'korean', difficulty, `${getDifficultyTier(difficulty).label} 국어 퀴즈`, rng);
+  }
   const q = pickFresh(KOREAN_BANK, rng);
   return {
-    id: q.id,
-    subject: 'korean',
-    type: 'choice',
-    title: '국어 낱말 추리',
-    prompt: q.prompt,
-    answer: q.answer,
-    options: shuffle(q.pool, rng),
-    initialClue: null,
-    missClues: [`힌트 1: ${q.clue2}`, `힌트 2: ${q.clue3}`]
+    id: q.id, subject: 'korean', difficulty, type: 'choice', title: '국어 낱말 추리',
+    prompt: q.prompt, answer: q.answer, options: shuffle(q.pool, rng),
+    initialClue: null, missClues: [`힌트 1: ${q.clue2}`, `힌트 2: ${q.clue3}`]
   };
 }

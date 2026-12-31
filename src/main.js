@@ -5,7 +5,6 @@ import {
   subscribe,
   getState,
   getActiveProfile,
-  switchProfile,
   setProfileNames,
   setSoundEnabledState,
   setFreeExplore,
@@ -16,7 +15,8 @@ import {
   resetAllData
 } from './state/store.js';
 import { getLevel } from './data/worlds.js';
-import { rollLevelRandomBox } from './data/catalog.js';
+import { rollLevelRandomBox, CATEGORY_META } from './data/catalog.js';
+import { getDifficultyTier } from './data/quizzes.js';
 import { setSoundEnabled, unlockAudio, playTap, playVictory, playGiftOpen } from './audio/sfx.js';
 import { RunnerEngine } from './engine/runner.js';
 import { renderHubView, stopHubAnimation } from './ui/hubView.js';
@@ -25,6 +25,7 @@ import { renderShopView, stopShopAnimation } from './ui/shopView.js';
 import { renderHouseView, setHouseViewMode } from './ui/houseView.js';
 import { promptBoxDecision, openDeductionQuiz } from './ui/quizModal.js';
 import { openBluffSetupDialog, openCoopPilotDialog, openTowerEntryDialog } from './ui/coopModal.js';
+import { openProfilePickerModal } from './ui/profileModal.js';
 import {
   showToast,
   openModal,
@@ -174,12 +175,14 @@ function startRunnerNow(level, mode, bluffBoxes = [], coopBriefing = null) {
   }
 
   const engine = ensureRunner();
+  const diffMeta = getDifficultyTier(st.difficulty);
   engine.start({
     level,
     avatar: getActiveProfile(),
     mode,
     bluffBoxes,
-    coopBriefing
+    coopBriefing,
+    difficultyMeta: diffMeta
   });
 }
 
@@ -224,16 +227,18 @@ async function handleQuizBoxPickup(boxEntity) {
     return;
   }
 
+  const diffMeta = getDifficultyTier(st.difficulty);
   const quizRes = await openDeductionQuiz({
     subject: st.selectedSubject,
     levelId: level.id,
     isHard: decision.isHard,
-    reward: decision.reward
+    reward: Math.round(decision.reward * diffMeta.rewardMult),
+    difficulty: st.difficulty
   });
 
   if (quizRes.solved) {
     runner.recordQuizOutcome({ solved: true, bonus: quizRes.reward });
-    runner.addBonusPoints(0, `정답! +${quizRes.reward}P`);
+    runner.triggerCelebrationPose(1.85);
     runner.resume(true);
   } else {
     handleRunOut('quiz', quizRes.answer);
@@ -357,7 +362,7 @@ function handleLevelClear({ level, runPoints, coinsCollected, quizzesSolved, blu
     // Revealed gift!
     let prizeHtml = '';
     if (pendingGift.kind === 'avatar') {
-      const catKo = pendingGift.category === 'wig' ? '가발' : pendingGift.category === 'outfit' ? '옷' : '소품';
+      const catKo = CATEGORY_META[pendingGift.category]?.label || '아이템';
       prizeHtml = `
         <div class="gift-reveal-card">
           <span class="gift-category-chip">캐릭터 ${catKo} 당첨!</span>
@@ -442,8 +447,7 @@ function bindChromeEvents() {
   document.getElementById('btn-switch-profile')?.addEventListener('click', () => {
     unlockAudio();
     playTap();
-    switchProfile();
-    showToast(`${getActiveProfile().name}님으로 바꿨어요!`);
+    openProfilePickerModal();
   });
 
   document.getElementById('btn-sound')?.addEventListener('click', () => {

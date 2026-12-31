@@ -5,11 +5,11 @@ import path from 'node:path';
 
 import { CLUSTERS, LEVELS, getLevel } from '../src/data/worlds.js';
 import {
-  WIGS, OUTFITS, ACCESSORIES, HOUSE_TIERS, FURNITURE,
+  WIGS, HAIR_COLORS, EYE_STYLES, EXPRESSIONS, OUTFITS, ACCESSORIES, HOUSE_TIERS, FURNITURE,
   rotateCells, canPlaceFurniture, minManhattanDistance, rollLevelRandomBox
 } from '../src/data/catalog.js';
 import {
-  ANIMAL_BANK, ENGLISH_BANK, KOREAN_BANK, MATH_RIDDLE_BANK,
+  ANIMAL_BANK, ENGLISH_BANK, KOREAN_BANK, MATH_RIDDLE_BANK, DIFFICULTY_TIERS,
   buildUpDownQuestion, generateQuizQuestion
 } from '../src/data/quizzes.js';
 import {
@@ -33,8 +33,18 @@ for (let i = 1; i <= 100; i++) {
 assert.ok(getLevel(100).distance > getLevel(1).distance, 'Distance must scale up');
 assert.ok(getLevel(100).baseSpeed > getLevel(1).baseSpeed, 'Speed must scale up');
 
-// 2. Catalog uniqueness & Battleship grid math
-for (const [label, list] of [['WIGS', WIGS], ['OUTFITS', OUTFITS], ['ACCESSORIES', ACCESSORIES], ['FURNITURE', FURNITURE]]) {
+// 2. Catalog uniqueness, v2 expanded counts & Battleship grid math
+assert.ok(WIGS.length >= 20, `Expected >=20 wigs, got ${WIGS.length}`);
+assert.ok(HAIR_COLORS.length >= 18, `Expected >=18 hair colors, got ${HAIR_COLORS.length}`);
+assert.ok(EYE_STYLES.length >= 10, `Expected >=10 eye styles, got ${EYE_STYLES.length}`);
+assert.ok(EXPRESSIONS.length >= 10, `Expected >=10 expressions, got ${EXPRESSIONS.length}`);
+assert.ok(OUTFITS.length >= 24, `Expected >=24 outfits, got ${OUTFITS.length}`);
+assert.ok(ACCESSORIES.length >= 15, `Expected >=15 accessories, got ${ACCESSORIES.length}`);
+assert.ok(FURNITURE.length >= 18, `Expected >=18 furniture, got ${FURNITURE.length}`);
+for (const [label, list] of [
+  ['WIGS', WIGS], ['HAIR_COLORS', HAIR_COLORS], ['EYE_STYLES', EYE_STYLES],
+  ['EXPRESSIONS', EXPRESSIONS], ['OUTFITS', OUTFITS], ['ACCESSORIES', ACCESSORIES], ['FURNITURE', FURNITURE]
+]) {
   const ids = new Set(list.map((x) => x.id));
   assert.equal(ids.size, list.length, `${label} has duplicate IDs`);
 }
@@ -56,6 +66,9 @@ assert.equal(minManhattanDistance([[1, 1]], 1, 1), 0);
 // 3. Level-Clear Random Box distribution, uniqueness & full-ownership fallback
 const starterProfile = {
   ownedWigs: ['none'],
+  ownedHairColors: ['brown', 'black'],
+  ownedEyeStyles: ['classic'],
+  ownedExpressions: ['smile'],
   ownedOutfits: ['starter'],
   ownedAccessories: ['none'],
   ownedFurniture: ['plant_small', 'camp_mat']
@@ -78,6 +91,9 @@ assert.ok(seenKinds.has('avatar') && seenKinds.has('furniture') && seenKinds.has
 
 const fullProfile = {
   ownedWigs: WIGS.map((w) => w.id),
+  ownedHairColors: HAIR_COLORS.map((h) => h.id),
+  ownedEyeStyles: EYE_STYLES.map((e) => e.id),
+  ownedExpressions: EXPRESSIONS.map((e) => e.id),
   ownedOutfits: OUTFITS.map((o) => o.id),
   ownedAccessories: ACCESSORIES.map((a) => a.id),
   ownedFurniture: FURNITURE.map((f) => f.id)
@@ -106,9 +122,12 @@ for (let i = 0; i < 20; i++) {
   }
   assert.ok(ud.candidates.includes(ud.target), 'Target must be in candidates');
 }
-for (const sub of ['math', 'animal', 'english', 'korean', 'mixed']) {
-  const q = generateQuizQuestion(sub, 5);
-  assert.ok(q.prompt && q.answer, `Missing prompt/answer for ${sub}`);
+assert.equal(DIFFICULTY_TIERS.length, 5, 'Expected 5 difficulty tiers');
+for (const tier of DIFFICULTY_TIERS) {
+  for (const sub of ['math', 'animal', 'english', 'korean', 'mixed']) {
+    const q = generateQuizQuestion(sub, 5, { difficulty: tier.id });
+    assert.ok(q.prompt && q.answer, `Missing prompt/answer for ${tier.id}/${sub}`);
+  }
 }
 
 // 5. Co-op Code Round-Trip across all 100 levels & determinism
