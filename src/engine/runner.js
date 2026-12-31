@@ -3,6 +3,7 @@
 // low & overhead slide obstacles, coins, Bluffing Boxes, Co-op rules, Finish Line & Victory spin.
 
 import { drawAvatarBack, drawAvatarFront } from '../render/avatarRenderer.js';
+import { createJumpEffectParticles, drawFxParticle } from '../render/jumpFx.js';
 import {
   drawSkyAndBackdrop,
   drawRoad,
@@ -309,7 +310,14 @@ export class RunnerEngine {
       this.vy = JUMP_VEL;
       this.slideTimer = 0;
       playJump();
+      const pp = this._project(this.visualX, this.y, PLAYER_Z);
+      this.spawnJumpEffect(this.avatar?.jumpEffect || 'none', pp.x, pp.y - 6);
     }
+  }
+
+  spawnJumpEffect(effectId, x, y) {
+    const spawned = createJumpEffectParticles(effectId, x, y, 1.05);
+    this.particles.push(...spawned);
   }
 
   slide() {
@@ -770,7 +778,9 @@ export class RunnerEngine {
     for (const pt of this.particles) {
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
-      pt.vy += 320 * dt;
+      const grav = pt.shape === 'bubble' || pt.shape === 'cloud' ? -25 : pt.shape === 'petal' ? 75 : 280;
+      pt.vy += grav * dt;
+      if (pt.vrot) pt.rot = (pt.rot || 0) + pt.vrot * dt;
       pt.life -= dt;
     }
     this.particles = this.particles.filter((p) => p.life > 0);
@@ -821,16 +831,16 @@ export class RunnerEngine {
       ctx.fill();
 
       const lanePx = Math.min(this.width * 0.27, 118);
-      const scale = 0.78 * (lanePx / 105);
+      const scale = 0.64 * (lanePx / 105);
       if (this.finished) {
-        drawAvatarFront(ctx, pPlayer.x, pPlayer.y - 82 * scale, scale, this.avatar, {
+        drawAvatarFront(ctx, pPlayer.x, pPlayer.y - 126 * scale, scale, this.avatar, {
           mood: 'excited',
           bob: Math.abs(Math.sin(this.elapsed * 9)) * -14
         });
       } else {
         const isJumpingAir = this.y > supportY + 0.25;
         const jumpLookBack = isJumpingAir && this.y > supportY + 0.55;
-        drawAvatarBack(ctx, pPlayer.x, pPlayer.y - 82 * scale, scale, this.avatar, {
+        drawAvatarBack(ctx, pPlayer.x, pPlayer.y - 126 * scale, scale, this.avatar, {
           stride: this.stride,
           sliding: this.slideTimer > 0,
           jumping: isJumpingAir,
@@ -868,15 +878,9 @@ export class RunnerEngine {
     }
     drawPlayerNow();
 
-    // Particles
+    // Particles (supports custom Jump FX shapes!)
     for (const pt of this.particles) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      drawFxParticle(ctx, pt);
     }
 
     // Popups

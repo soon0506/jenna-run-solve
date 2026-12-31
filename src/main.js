@@ -22,7 +22,7 @@ import { RunnerEngine } from './engine/runner.js';
 import { renderHubView, stopHubAnimation } from './ui/hubView.js';
 import { renderWorldMapView } from './ui/worldMapView.js';
 import { renderShopView, stopShopAnimation } from './ui/shopView.js';
-import { renderHouseView, setHouseViewMode } from './ui/houseView.js';
+import { renderHouseView, setHouseViewMode, stopHouseAnimation } from './ui/houseView.js';
 import { promptBoxDecision, openDeductionQuiz } from './ui/quizModal.js';
 import { openBluffSetupDialog, openCoopPilotDialog, openTowerEntryDialog } from './ui/coopModal.js';
 import { openProfilePickerModal } from './ui/profileModal.js';
@@ -78,6 +78,7 @@ function updateTopBar() {
 function renderActiveTab() {
   stopHubAnimation();
   stopShopAnimation();
+  stopHouseAnimation();
   Object.entries(views).forEach(([k, el]) => {
     const active = k === currentTab;
     el.hidden = !active;
@@ -146,6 +147,7 @@ async function launchRunWithMode(level) {
 function startRunnerNow(level, mode, bluffBoxes = [], coopBriefing = null) {
   stopHubAnimation();
   stopShopAnimation();
+  stopHouseAnimation();
   lastRunContext = { level, mode, bluffBoxes, coopBriefing };
 
   document.getElementById('hud-level').textContent = `Lv.${level.id}`;
@@ -382,6 +384,17 @@ function handleLevelClear({ level, runPoints, coinsCollected, quizzesSolved, blu
           </div>
         </div>
       `;
+    } else if (pendingGift.kind === 'wallpaper' || pendingGift.kind === 'flooring') {
+      const styleLabel = pendingGift.kind === 'wallpaper' ? '벽지' : '바닥재';
+      prizeHtml = `
+        <div class="gift-reveal-card">
+          <span class="gift-category-chip">우리 집 ${styleLabel} 당첨!</span>
+          <div class="gift-item-name">${escapeHtml(pendingGift.item.name)}</div>
+          <div class="gift-action-row">
+            <button type="button" class="toy-btn amber small" id="btn-gift-house">우리 집에 꾸미러 가기!</button>
+          </div>
+        </div>
+      `;
     } else {
       prizeHtml = `
         <div class="gift-reveal-card">
@@ -412,7 +425,7 @@ function handleLevelClear({ level, runPoints, coinsCollected, quizzesSolved, blu
     act.querySelector('#btn-gift-house')?.addEventListener('click', () => {
       playTap();
       closeModal(dlg, 'house');
-      setHouseViewMode('decor', pendingGift.item.id);
+      setHouseViewMode('decor', pendingGift.kind === 'furniture' ? pendingGift.item.id : null);
       currentTab = 'house';
       closeRunnerToHub();
     });

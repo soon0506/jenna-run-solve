@@ -1,19 +1,23 @@
-// Expanded Closet & Shop View (v2):
-// 6 Scrollable Tabs: 헤어 (21) · 머리색 (19) · 눈 (10) · 표정 (10) · 옷 (25, 커스텀 티셔츠!) · 소품 (16, 풀페이스 마스크!)
+// Expanded Closet & Shop View (v4):
+// 7 Scrollable Tabs: 헤어 (28) · 머리색 (24) · 눈 (14) · 표정 (14) · 옷 (34) · 소품 (22) · 점프효과 (12)
+// Retina DPR crisp canvases + live bouncing Jump FX preview right inside the Closet!
 
 import { getActiveProfile, buyOrEquipAvatarItem, setEyeColor } from '../state/store.js';
 import { EYE_COLORS, CATEGORY_META } from '../data/catalog.js';
 import { drawAvatarFront, drawAvatarBack } from '../render/avatarRenderer.js';
 import { resolveHairFill } from '../render/avatarHair.js';
+import { createJumpEffectParticles, drawFxParticle, drawJumpEffectIcon } from '../render/jumpFx.js';
 import { openCustomStudio } from './customStudioModal.js';
 import { playTap, playBuy } from '../audio/sfx.js';
-import { escapeHtml, showToast } from './dom.js';
+import { escapeHtml, showToast, setupRetinaCanvas } from './dom.js';
 
-const SHOP_TABS = ['wig', 'hairColor', 'eyeStyle', 'expression', 'outfit', 'accessory'];
+const SHOP_TABS = ['wig', 'hairColor', 'eyeStyle', 'expression', 'outfit', 'accessory', 'jumpEffect'];
 let activeShopCat = 'wig';
 let previewBack = false;
 let shopRaf = null;
 let shopTime = 0;
+let previewFxParticles = [];
+let previewJumpPhase = 0;
 
 export function stopShopAnimation() {
   if (shopRaf) {
@@ -24,6 +28,7 @@ export function stopShopAnimation() {
 
 export function renderShopView(container) {
   stopShopAnimation();
+  previewFxParticles = [];
   const profile = getActiveProfile();
   const meta = CATEGORY_META[activeShopCat] || CATEGORY_META.wig;
   const list = meta.list;
@@ -37,10 +42,10 @@ export function renderShopView(container) {
     <div class="paper-card avatar-stage-card">
       <div class="section-label" style="width:100%; margin-bottom:0;">
         <span>${escapeHtml(profile.name)}의 옷장</span>
-        <small>코디 미리보기</small>
+        <small>${activeShopCat === 'jumpEffect' ? '점프효과 미리보기' : '코디 미리보기'}</small>
       </div>
       <button type="button" class="flip-pill-btn" id="btn-flip-avatar">앞/뒤 돌리기 ↻</button>
-      <canvas id="shop-avatar-canvas" class="avatar-preview-canvas" width="224" height="224"></canvas>
+      <canvas id="shop-avatar-canvas" class="avatar-preview-canvas"></canvas>
       <div class="eye-color-row" aria-label="눈동자 색깔">
         <span style="font-size:12px; color:var(--ink-soft); font-weight:700;">눈 색깔</span>
         ${EYE_COLORS.map(
@@ -74,15 +79,17 @@ export function renderShopView(container) {
           const owned = ownedSet.has(item.id);
           const equipped = equippedId === item.id;
           const btnClass = equipped ? 'cream' : owned ? 'secondary' : 'amber';
-          const btnLabel = equipped ? '착용 중' : owned ? '입기' : `${item.price}P`;
+          const btnLabel = equipped ? '착용 중' : owned ? (activeShopCat === 'jumpEffect' ? '적용하기' : '입기') : `${item.price}P`;
           const isCustomOwned = owned && ((activeShopCat === 'outfit' && item.id === 'custom_tee') || (activeShopCat === 'accessory' && item.id === 'custom_mask'));
           return `
             <div class="item-card ${equipped ? 'equipped' : ''}">
               <div class="item-thumb">
                 ${
                   activeShopCat === 'hairColor'
-                    ? `<canvas class="mini-swatch-canvas" width="68" height="58" data-hcid="${item.id}"></canvas>`
-                    : `<canvas class="mini-item-canvas" width="68" height="58" data-cat="${activeShopCat}" data-id="${item.id}"></canvas>`
+                    ? `<canvas class="mini-swatch-canvas" data-hcid="${item.id}"></canvas>`
+                    : activeShopCat === 'jumpEffect'
+                      ? `<canvas class="mini-fx-canvas" data-fxid="${item.id}"></canvas>`
+                      : `<canvas class="mini-item-canvas" data-cat="${activeShopCat}" data-id="${item.id}"></canvas>`
                 }
               </div>
               <div class="item-name">${escapeHtml(item.name)}</div>
@@ -147,8 +154,7 @@ export function renderShopView(container) {
       }
       if (res.status === 'bought') {
         playBuy();
-        showToast(`‘${item.name}’ 구매 완료! 바로 착용했어요.`);
-        // Prompt custom drawing studio immediately when buying custom mask or custom tee!
+        showToast(`‘${item.name}’ 구매 완료! 바로 적용했어요.`);
         if ((activeShopCat === 'accessory' && id === 'custom_mask') || (activeShopCat === 'outfit' && id === 'custom_tee')) {
           renderShopView(container);
           openCustomStudio(id === 'custom_mask' ? 'mask' : 'tee', () => renderShopView(container));
@@ -162,16 +168,16 @@ export function renderShopView(container) {
     });
   });
 
-  // Render hair color swatches
+  // Render Retina hair color swatches
   container.querySelectorAll('.mini-swatch-canvas').forEach((cv) => {
-    const ctx = cv.getContext('2d');
+    const { ctx } = setupRetinaCanvas(cv, 68, 58);
     const hc = CATEGORY_META.hairColor.list.find((h) => h.id === cv.dataset.hcid);
     if (!hc) return;
     ctx.save();
     ctx.translate(34, 29);
     ctx.fillStyle = resolveHairFill(ctx, hc, -22, 44);
     ctx.strokeStyle = hc.shade || '#3C2A1E';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, 20, 0, Math.PI * 2);
     ctx.fill();
@@ -184,9 +190,15 @@ export function renderShopView(container) {
     ctx.restore();
   });
 
-  // Render mini avatar thumbnails
+  // Render Retina Jump FX mini previews
+  container.querySelectorAll('.mini-fx-canvas').forEach((cv) => {
+    const { ctx } = setupRetinaCanvas(cv, 68, 58);
+    drawJumpEffectIcon(ctx, cv.dataset.fxid, 34, 30);
+  });
+
+  // Render Retina mini avatar thumbnails (aligned to 2.35-head proportions!)
   container.querySelectorAll('.mini-item-canvas').forEach((mini) => {
-    const mctx = mini.getContext('2d');
+    const { ctx: mctx } = setupRetinaCanvas(mini, 68, 58);
     const cat = mini.dataset.cat;
     const itemId = mini.dataset.id;
     const previewAvatar = {
@@ -194,14 +206,14 @@ export function renderShopView(container) {
       [CATEGORY_META[cat].equipKey]: itemId
     };
     if (cat === 'eyeStyle' || cat === 'expression') {
-      previewAvatar.accessory = 'none'; // show face clearly for eye/expression previews!
-      drawAvatarFront(mctx, 34, 34, 0.54, previewAvatar, { mood: 'happy' });
-    } else if (cat === 'accessory' && ['backpack_blue', 'angel_wings', 'mini_cape'].includes(itemId)) {
-      drawAvatarBack(mctx, 34, 24, 0.34, previewAvatar, {});
+      previewAvatar.accessory = 'none';
+      drawAvatarFront(mctx, 34, 30, 0.50, previewAvatar, { mood: 'happy' });
+    } else if (cat === 'accessory' && ['backpack_blue', 'star_bag', 'angel_wings', 'butterfly_wings', 'mini_cape'].includes(itemId)) {
+      drawAvatarBack(mctx, 34, 21, 0.28, previewAvatar, {});
     } else if (cat === 'outfit') {
-      drawAvatarFront(mctx, 34, 14, 0.42, previewAvatar, { mood: 'happy' });
+      drawAvatarFront(mctx, 34, 19, 0.29, previewAvatar, { mood: 'happy' });
     } else {
-      drawAvatarFront(mctx, 34, 34, 0.46, previewAvatar, { mood: 'happy' });
+      drawAvatarFront(mctx, 34, 31, 0.44, previewAvatar, { mood: 'happy' });
     }
   });
 
@@ -211,28 +223,67 @@ export function renderShopView(container) {
     previewBack = !previewBack;
   });
   if (mainCanvas) {
+    const { ctx } = setupRetinaCanvas(mainCanvas, 224, 244);
     mainCanvas.addEventListener('click', () => {
       playTap();
-      previewBack = !previewBack;
+      if (activeShopCat === 'jumpEffect') {
+        previewJumpPhase = 0.01;
+        previewFxParticles.push(...createJumpEffectParticles(getActiveProfile().jumpEffect || 'none', 112, 206, 1.0));
+      } else {
+        previewBack = !previewBack;
+      }
     });
-    const ctx = mainCanvas.getContext('2d');
     const loop = () => {
       if (!document.body.contains(mainCanvas)) {
         shopRaf = null;
         return;
       }
-      shopTime += 0.04;
-      ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-      const bob = Math.sin(shopTime * 1.8) * 3;
+      shopTime += 0.032;
+      ctx.clearRect(0, 0, 224, 244);
+      const liveProfile = getActiveProfile();
+
+      let jumpOffset = 0;
+      let isJumpingNow = false;
+      if (activeShopCat === 'jumpEffect') {
+        const cycle = shopTime % 2.1;
+        if (cycle < 0.05 && previewJumpPhase === 0) {
+          previewJumpPhase = 1;
+          previewFxParticles.push(...createJumpEffectParticles(liveProfile.jumpEffect || 'none', 112, 208, 0.95));
+        } else if (cycle > 0.8) {
+          previewJumpPhase = 0;
+        }
+        if (cycle < 0.65) {
+          isJumpingNow = true;
+          jumpOffset = -Math.sin((cycle / 0.65) * Math.PI) * 34;
+        }
+      }
+
+      const bob = isJumpingNow ? jumpOffset : Math.sin(shopTime * 1.8) * 2.4;
       if (previewBack) {
-        drawAvatarBack(ctx, 112, 86, 1.38, profile, { stride: shopTime * 2.1, time: shopTime });
+        drawAvatarBack(ctx, 112, 92 + jumpOffset, 1.02, liveProfile, {
+          stride: shopTime * 2.1,
+          jumping: isJumpingNow,
+          time: shopTime
+        });
       } else {
-        drawAvatarFront(ctx, 112, 84, 1.38, profile, {
+        drawAvatarFront(ctx, 112, 92, 1.02, liveProfile, {
           bob,
           blink: Math.sin(shopTime * 0.65) > 0.96,
-          mood: 'happy'
+          mood: isJumpingNow ? 'excited' : 'happy'
         });
       }
+
+      // Update & draw live jump FX particles right inside the Closet!
+      for (const pt of previewFxParticles) {
+        pt.x += pt.vx * 0.016;
+        pt.y += pt.vy * 0.016;
+        pt.vy += (pt.shape === 'bubble' || pt.shape === 'cloud' ? -20 : 120) * 0.016;
+        if (pt.vrot) pt.rot = (pt.rot || 0) + pt.vrot * 0.016;
+        pt.life -= 0.016;
+        drawFxParticle(ctx, pt);
+      }
+      previewFxParticles = previewFxParticles.filter((p) => p.life > 0);
+
       shopRaf = requestAnimationFrame(loop);
     };
     loop();

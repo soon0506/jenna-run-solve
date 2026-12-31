@@ -2,6 +2,22 @@
 
 let toastTimer = null;
 
+export function setupRetinaCanvas(canvas, cssW, cssH) {
+  if (!canvas) return { ctx: null, width: cssW, height: cssH };
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  const targetW = Math.round(cssW * dpr);
+  const targetH = Math.round(cssH * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, width: cssW, height: cssH };
+}
+
 export function showToast(message, duration = 2200) {
   const el = document.getElementById('toast-bar');
   if (!el) return;

@@ -10,7 +10,7 @@ import {
 } from '../state/store.js';
 import { drawAvatarFront } from '../render/avatarRenderer.js';
 import { playTap, playBuy } from '../audio/sfx.js';
-import { openModal, closeModal, escapeHtml, showToast } from './dom.js';
+import { openModal, closeModal, escapeHtml, showToast, setupRetinaCanvas } from './dom.js';
 
 let chosenColor = PROFILE_ACCENT_COLORS[2];
 
@@ -79,11 +79,12 @@ export function openProfilePickerModal() {
       <button type="button" class="toy-btn cream" id="btn-profiles-close" style="width:100%;">닫기</button>
     `;
 
-    // Paint mini avatar portraits
+    // Paint mini avatar portraits (Retina crisp, aligned to 2.35-head proportions!)
     body.querySelectorAll('.profile-mini-avatar').forEach((cv) => {
       const prof = profiles.find((p) => p.id === cv.dataset.pid);
       if (prof) {
-        drawAvatarFront(cv.getContext('2d'), 26, 29, 0.34, prof, { mood: 'happy' });
+        const { ctx } = setupRetinaCanvas(cv, 52, 52);
+        drawAvatarFront(ctx, 26, 23, 0.34, prof, { mood: 'happy' });
       }
     });
 

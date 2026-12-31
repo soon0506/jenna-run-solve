@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jenna-run-solve-v3';
+const CACHE_NAME = 'jenna-run-solve-v4';
 
 const APP_SHELL = [
   './',
@@ -13,6 +13,7 @@ const APP_SHELL = [
   './src/audio/sfx.js',
   './src/data/worlds.js',
   './src/data/catalog.js',
+  './src/data/houseCatalog.js',
   './src/data/quizzes.js',
   './src/data/quizBanksExtra.js',
   './src/engine/coopCodes.js',
@@ -21,6 +22,8 @@ const APP_SHELL = [
   './src/render/avatarHair.js',
   './src/render/avatarOutfits.js',
   './src/render/houseRenderer.js',
+  './src/render/furnitureArt.js',
+  './src/render/jumpFx.js',
   './src/render/worldArt.js',
   './src/ui/hubView.js',
   './src/ui/worldMapView.js',

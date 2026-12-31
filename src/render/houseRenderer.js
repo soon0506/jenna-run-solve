@@ -161,19 +161,16 @@ export function drawHouseExterior(ctx, x, y, scale, tier = 0, time = 0) {
     ctx.arc(23, 40, 4, 0, Math.PI * 2);
     ctx.arc(30, 40, 4, 0, Math.PI * 2);
     ctx.fill();
-  } else {
+  } else if (tier === 3) {
     // Tier 3: Starlight Garden Grand Mansion
-    // Side wings
     ctx.fillStyle = '#FFF9EE';
     ctx.strokeStyle = '#9E7B42';
     ctx.lineWidth = 3;
     ctx.fillRect(-72, -16, 144, 68);
     ctx.strokeRect(-72, -16, 144, 68);
-    // Center tower
     ctx.fillRect(-38, -48, 76, 100);
     ctx.strokeRect(-38, -48, 76, 100);
 
-    // Royal blue domes / roofs
     ctx.fillStyle = '#4B6DC7';
     ctx.strokeStyle = '#253978';
     ctx.beginPath();
@@ -189,7 +186,6 @@ export function drawHouseExterior(ctx, x, y, scale, tier = 0, time = 0) {
     ctx.fillRect(40, -24, 36, 12);
     ctx.strokeRect(40, -24, 36, 12);
 
-    // Gold star finial
     ctx.fillStyle = '#FFD447';
     ctx.strokeStyle = '#A87000';
     ctx.lineWidth = 2;
@@ -198,20 +194,57 @@ export function drawHouseExterior(ctx, x, y, scale, tier = 0, time = 0) {
     ctx.fill();
     ctx.stroke();
 
-    // Grand arch doorway
     ctx.fillStyle = '#8F5A2B';
     ctx.beginPath();
     ctx.roundRect(-16, 12, 32, 40, [16, 16, 0, 0]);
     ctx.fill();
     ctx.stroke();
 
-    // Glowing gold windows
     ctx.fillStyle = '#FFE994';
     ctx.strokeStyle = '#75562B';
     for (const [wx, wy] of [[-18, -32], [4, -32], [-60, 0], [46, 0]]) {
       ctx.fillRect(wx, wy, 15, 20);
       ctx.strokeRect(wx, wy, 15, 20);
     }
+  } else {
+    // Tier 4: Sky Garden Royal Castle (하늘 정원 왕국 성!)
+    ctx.fillStyle = '#FFF5F9';
+    ctx.strokeStyle = '#B8849E';
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(-74, -18, 148, 70);
+    ctx.strokeRect(-74, -18, 148, 70);
+    // Side spires
+    for (const sx of [-58, 58]) {
+      ctx.fillRect(sx - 16, -42, 32, 94);
+      ctx.strokeRect(sx - 16, -42, 32, 94);
+      ctx.fillStyle = '#84A8FF';
+      ctx.beginPath();
+      ctx.moveTo(sx - 21, -40);
+      ctx.lineTo(sx, -78);
+      ctx.lineTo(sx + 21, -40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFF5F9';
+    }
+    // Center royal tower
+    ctx.fillRect(-32, -52, 64, 104);
+    ctx.strokeRect(-32, -52, 64, 104);
+    ctx.fillStyle = '#FF94BA';
+    ctx.beginPath();
+    ctx.moveTo(-40, -48);
+    ctx.lineTo(0, -92);
+    ctx.lineTo(40, -48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFD447';
+    ctx.beginPath();
+    ctx.arc(0, -94, 8, 0, Math.PI * 2);
+    ctx.fill();
+    // Grand arch gate
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.roundRect(-18, 14, 36, 38, [18, 18, 0, 0]);
+    ctx.fill();
   }
 
   ctx.restore();

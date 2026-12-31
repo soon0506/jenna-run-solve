@@ -18,6 +18,9 @@ function createDefaultProfile(id, name, accentColor = '#EE6F57', eyeColor = 'blu
     expression: 'smile',
     outfit: 'starter', // Starter: white tank + briefs
     accessory: 'none',
+    jumpEffect: 'none',
+    wallpaper: 'cream_wall',
+    flooring: 'wood_floor',
     customMaskData: null, // data URL (128x128 PNG)
     customTeeData: null,  // data URL (128x128 PNG)
     points: 0,
@@ -32,6 +35,9 @@ function createDefaultProfile(id, name, accentColor = '#EE6F57', eyeColor = 'blu
     ownedExpressions: ['smile'],
     ownedOutfits: ['starter'],
     ownedAccessories: ['none'],
+    ownedJumpEffects: ['none'],
+    ownedWallpapers: ['cream_wall'],
+    ownedFloorings: ['wood_floor'],
     ownedFurniture: ['plant_small', 'camp_mat'],
     placedFurniture: [
       { uid: 'init_1', id: 'plant_small', x: 0, y: 0, rot: 0 },
@@ -49,6 +55,9 @@ function hydrateProfile(raw, fallbackId) {
   merged.ownedExpressions = Array.from(new Set(['smile', ...(merged.ownedExpressions || [])]));
   merged.ownedOutfits = Array.from(new Set(['starter', ...(merged.ownedOutfits || [])]));
   merged.ownedAccessories = Array.from(new Set(['none', ...(merged.ownedAccessories || [])]));
+  merged.ownedJumpEffects = Array.from(new Set(['none', ...(merged.ownedJumpEffects || [])]));
+  merged.ownedWallpapers = Array.from(new Set(['cream_wall', ...(merged.ownedWallpapers || [])]));
+  merged.ownedFloorings = Array.from(new Set(['wood_floor', ...(merged.ownedFloorings || [])]));
   return merged;
 }
 
@@ -329,10 +338,28 @@ export function buyFurniture(item) {
   return { status: 'bought' };
 }
 
+export function buyOrEquipHouseStyle(kind, item) {
+  const p = getActiveProfile();
+  const ownedKey = kind === 'wallpaper' ? 'ownedWallpapers' : 'ownedFloorings';
+  const equipKey = kind === 'wallpaper' ? 'wallpaper' : 'flooring';
+  const owned = p[ownedKey];
+  if (owned.includes(item.id)) {
+    p[equipKey] = item.id;
+    emit();
+    return { status: 'equipped' };
+  }
+  if (p.points < item.price) return { status: 'insufficient' };
+  p.points -= item.price;
+  owned.push(item.id);
+  p[equipKey] = item.id;
+  emit();
+  return { status: 'bought' };
+}
+
 export function upgradeHouse() {
   const p = getActiveProfile();
   const nextTier = getHouseTier(p.houseTier + 1);
-  if (p.houseTier >= 3) return { status: 'max' };
+  if (p.houseTier >= 4) return { status: 'max' };
   if (p.points < nextTier.price) return { status: 'insufficient' };
   p.points -= nextTier.price;
   p.houseTier += 1;
@@ -380,6 +407,20 @@ export function claimRandomBoxReward(reward) {
   if (reward.kind === 'furniture' && reward.item) {
     if (!p.ownedFurniture.includes(reward.item.id)) {
       p.ownedFurniture.push(reward.item.id);
+    }
+    emit();
+    return reward;
+  }
+  if (reward.kind === 'wallpaper' && reward.item) {
+    if (!p.ownedWallpapers.includes(reward.item.id)) {
+      p.ownedWallpapers.push(reward.item.id);
+    }
+    emit();
+    return reward;
+  }
+  if (reward.kind === 'flooring' && reward.item) {
+    if (!p.ownedFloorings.includes(reward.item.id)) {
+      p.ownedFloorings.push(reward.item.id);
     }
     emit();
     return reward;

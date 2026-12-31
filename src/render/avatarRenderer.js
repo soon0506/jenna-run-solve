@@ -1,9 +1,14 @@
-// Soft 3D Clay / Storybook Animal Crossing: New Horizons Villager Renderer (v3)
-// - Sculpted chubby-cheeked face silhouette (zero harsh dark outlines!)
-// - Signature ACNH open-bottom soulful eyes with velvety curved upper lash arch
-// - Feathered radial blush, glossy coral nose, warm chin shadow & bangs forehead shadow
-// - Full support for 21 hairs × 19 colors, 10 eye styles, 10 expressions,
-//   custom full-face mask & custom T-shirt, Mario-Kart Jump Look-Back & 만세 pose!
+// Animal Crossing: New Horizons Villager Renderer (v4 — 10-year character designer edition)
+// True 2.35-head-tall adorable silhouette:
+// - Soft chubby-cheeked head (y=-36..+34, w=76)
+// - Smaller lower ears (rx=5.8, ry=7.2, x=±37, y=+11)
+// - Slender neck (11px, y=+31..+41)
+// - Wider lower open-bottom eyes (x=±17.5, y=+6.5), iris ~75% eye height shifted slightly inward
+// - Soft gentle eyebrows (y=-5.5)
+// - Dainty soft-salmon pill nose (rx=3.6, ry=2.2, y=+15.2, #E98B68)
+// - Feathered peach-pink blush low (x=±23, y=+17)
+// - Delicate warm smile (-7.5..+7.5, y=+21.5)
+// - Supports all 28 WIGS × 24 HAIR_COLORS, 14 EYE_STYLES, 14 EXPRESSIONS, custom_mask, Jump Look-Back & 만세!
 
 import { EYE_COLORS, getCatalogItem } from '../data/catalog.js';
 import { drawWigBack, drawWigFront } from './avatarHair.js';
@@ -14,37 +19,53 @@ import {
   getCachedImage
 } from './avatarOutfits.js';
 
-const SKIN_HIGHLIGHT = '#FFF1E2';
-const SKIN = '#FFDCC0';
-const SKIN_SHADE = '#EDB38A';
-const SKIN_RIM = 'rgba(196, 134, 96, 0.34)';
-const LASH_INK = '#4E3323';
+const SKIN_HIGHLIGHT = '#FFF2E6';
+const SKIN = '#FFE0C4';
+const SKIN_SHADE = '#EDB58C';
+const SKIN_RIM = 'rgba(196, 134, 96, 0.30)';
+const LASH_INK = '#543626';
+const MOUTH_INK = '#5A3928';
 
 function getEyeColor(eyeId) {
   return EYE_COLORS.find((e) => e.id === eyeId) || EYE_COLORS[0];
 }
 
 function drawHeadPath(ctx) {
-  // Softly sculpted chubby-cheeked ACNH villager head (fuller lower cheeks, gentle crown)
+  // Softly sculpted chubby-cheeked ACNH villager head (w=76, y=-36..+34, fuller cheeks around y=+14)
   ctx.beginPath();
-  ctx.moveTo(0, -37.5);
-  ctx.bezierCurveTo(26, -37.5, 39.5, -24, 40.5, -1);
-  ctx.bezierCurveTo(42, 22, 28, 36.5, 0, 36.5);
-  ctx.bezierCurveTo(-28, 36.5, -42, 22, -40.5, -1);
-  ctx.bezierCurveTo(-39.5, -24, -26, -37.5, 0, -37.5);
+  ctx.moveTo(0, -36);
+  ctx.bezierCurveTo(23, -36, 37.5, -22, 38, 1);
+  ctx.bezierCurveTo(39, 21.5, 27, 34, 0, 34);
+  ctx.bezierCurveTo(-27, 34, -39, 21.5, -38, 1);
+  ctx.bezierCurveTo(-37.5, -22, -23, -36, 0, -36);
   ctx.closePath();
+}
+
+function drawEyebrow(ctx, side, eyeStyle, expr) {
+  ctx.save();
+  ctx.translate(side * 17.5, -5.5);
+  ctx.strokeStyle = 'rgba(116, 78, 52, 0.48)';
+  ctx.lineWidth = 1.9;
+  ctx.lineCap = 'round';
+  const tilt = expr === 'pout' ? side * 0.25 : eyeStyle === 'cool_sharp' ? side * 0.16 : side * -0.08;
+  ctx.rotate(tilt);
+  ctx.beginPath();
+  ctx.moveTo(-6, 0);
+  ctx.quadraticCurveTo(0, -2.2, 6, 0);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   ctx.save();
-  ctx.translate(side * 16.5, 4.5);
+  ctx.translate(side * 17.5, 6.5);
 
-  if (excited || eyeStyle === 'happy_arc') {
+  if (excited || eyeStyle === 'happy_arc' || eyeStyle === 'crescent_moon') {
     ctx.strokeStyle = LASH_INK;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 4, 7.6, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.arc(0, 3.5, 7.2, Math.PI * 1.12, Math.PI * 1.88);
     ctx.stroke();
     ctx.restore();
     return;
@@ -52,11 +73,11 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
 
   if (blink || (eyeStyle === 'wink' && side === 1)) {
     ctx.strokeStyle = LASH_INK;
-    ctx.lineWidth = 3.0;
+    ctx.lineWidth = 2.8;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-7, 2);
-    ctx.quadraticCurveTo(0, 6.5, 7, 2);
+    ctx.moveTo(-6.8, 1.5);
+    ctx.quadraticCurveTo(0, 6.0, 6.8, 1.5);
     ctx.stroke();
     ctx.restore();
     return;
@@ -65,31 +86,30 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   if (eyeStyle === 'button') {
     ctx.fillStyle = LASH_INK;
     ctx.beginPath();
-    ctx.arc(0, 1, 7, 0, Math.PI * 2);
+    ctx.arc(0, 0.5, 6.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.arc(-2, -1.8, 2.3, 0, Math.PI * 2);
+    ctx.arc(-2, -2, 2.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     return;
   }
 
-  // Signature ACNH open-bottom eye silhouette (NO dark outline along bottom!)
-  const w = 9.4;
-  const hTop = eyeStyle === 'cool_sharp' ? -7.5 : -10.5;
-  const hBot = 9.2;
+  // Signature ACNH open-bottom eye silhouette (NO harsh bottom outline!)
+  const w = eyeStyle === 'cat_eye' ? 9.2 : 8.8;
+  const hTop = eyeStyle === 'cool_sharp' ? -6.8 : -9.8;
+  const hBot = eyeStyle === 'puppy_eyes' ? 9.5 : 8.6;
 
   const traceEyeShape = () => {
     ctx.beginPath();
-    ctx.moveTo(-w, 2);
-    ctx.bezierCurveTo(-w, hTop, w, hTop, w, 2);
+    ctx.moveTo(-w, 1.6);
+    ctx.bezierCurveTo(-w, hTop, w, hTop, w, 1.6);
     ctx.quadraticCurveTo(w, hBot, 0, hBot);
-    ctx.quadraticCurveTo(-w, hBot, -w, 2);
+    ctx.quadraticCurveTo(-w, hBot, -w, 1.6);
     ctx.closePath();
   };
 
-  // Pure luminous white sclera clipped smoothly
   ctx.fillStyle = '#FFFFFF';
   traceEyeShape();
   ctx.fill();
@@ -101,74 +121,84 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   if (eyeStyle === 'heart') {
     ctx.fillStyle = '#F05B7E';
     ctx.beginPath();
-    ctx.moveTo(0, 7);
-    ctx.bezierCurveTo(-7.5, 2.2, -7.5, -5.5, -2.5, -5.5);
-    ctx.bezierCurveTo(0, -5.5, 0, -2.5, 0, -2.5);
-    ctx.bezierCurveTo(0, -2.5, 0, -5.5, 2.5, -5.5);
-    ctx.bezierCurveTo(7.5, -5.5, 7.5, 2.2, 0, 7);
+    ctx.moveTo(0, 6.5);
+    ctx.bezierCurveTo(-7, 2, -7, -5.2, -2.3, -5.2);
+    ctx.bezierCurveTo(0, -5.2, 0, -2.4, 0, -2.4);
+    ctx.bezierCurveTo(0, -2.4, 0, -5.2, 2.3, -5.2);
+    ctx.bezierCurveTo(7, -5.2, 7, 2, 0, 6.5);
     ctx.fill();
   } else {
-    // Richly shaded iris with bright luminous lower crescent (matching Ref 1 & Ref 3!)
-    const irisX = side * -0.8;
-    const irisGrad = ctx.createLinearGradient(0, -7, 0, 9);
-    irisGrad.addColorStop(0, eyeColor.dark);
-    irisGrad.addColorStop(0.55, eyeColor.color);
-    irisGrad.addColorStop(1, eyeColor.color);
+    // Richly shaded iris filling ~75% of eye height, touching upper arch & shifted slightly inward!
+    const irisX = side * -1.4;
+    const irisGrad = ctx.createLinearGradient(0, -7, 0, 8.5);
+    if (eyeStyle === 'cyber_glow') {
+      irisGrad.addColorStop(0, '#3D2E9E');
+      irisGrad.addColorStop(0.55, '#5EE8FF');
+      irisGrad.addColorStop(1, '#B394F0');
+    } else if (eyeStyle === 'flower_eye') {
+      irisGrad.addColorStop(0, '#B54B7A');
+      irisGrad.addColorStop(0.6, '#FF8CB0');
+      irisGrad.addColorStop(1, '#FFD4E2');
+    } else {
+      irisGrad.addColorStop(0, eyeColor.dark);
+      irisGrad.addColorStop(0.58, eyeColor.color);
+      irisGrad.addColorStop(1, eyeColor.color);
+    }
     ctx.fillStyle = irisGrad;
     ctx.beginPath();
-    ctx.ellipse(irisX, 1.2, 6.4, 8.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisX, 0.2, 6.0, 7.6, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Soft pupil core
-    ctx.fillStyle = 'rgba(20, 14, 18, 0.58)';
+    ctx.fillStyle = 'rgba(20, 14, 18, 0.56)';
     ctx.beginPath();
-    ctx.ellipse(irisX, 1.0, 2.8, 4.0, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisX, 0.2, 2.5, 3.6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle luminous lower bounce
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    // Luminous lower iris bounce
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
     ctx.beginPath();
-    ctx.ellipse(irisX, 5.8, 4.2, 2.0, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisX, 4.6, 3.8, 1.8, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Sleepy eyelid drape if selected
   if (eyeStyle === 'sleepy') {
     ctx.fillStyle = SKIN;
-    ctx.fillRect(-12, -14, 24, 13.5);
+    ctx.fillRect(-12, -14, 24, 13.0);
   }
   ctx.restore();
 
-  // Glossy specular catchlight dot
+  // Glossy specular catchlights
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.arc(-2.5, -2.8, 2.6, 0, Math.PI * 2);
+  ctx.arc(side * -1.4 - 1.8, -3.0, 2.3, 0, Math.PI * 2);
   ctx.fill();
-  if (eyeStyle === 'sparkle' || eyeStyle === 'star_idol') {
+  if (eyeStyle === 'sparkle' || eyeStyle === 'star_idol' || eyeStyle === 'puppy_eyes' || eyeStyle === 'cyber_glow') {
     ctx.beginPath();
-    ctx.arc(2.6, 3.6, 1.6, 0, Math.PI * 2);
+    ctx.arc(side * -1.4 + 2.2, 3.2, 1.4, 0, Math.PI * 2);
     ctx.fill();
-    if (eyeStyle === 'star_idol') {
-      ctx.fillStyle = '#FFE46B';
+    if (eyeStyle === 'star_idol' || eyeStyle === 'flower_eye') {
+      ctx.fillStyle = '#FFE875';
       ctx.beginPath();
-      ctx.arc(0, 1, 2.3, 0, Math.PI * 2);
+      ctx.arc(side * -1.4, 0.4, 2.0, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  // Expressive velvety UPPER eyelid arch ONLY + delicate outer eyelash flick!
+  // Velvety UPPER eyelid arch ONLY + delicate outer eyelash flick!
   ctx.strokeStyle = LASH_INK;
-  ctx.lineWidth = 2.7;
+  ctx.lineWidth = 2.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
   if (eyeStyle === 'sleepy') {
-    ctx.moveTo(-w, -0.5);
-    ctx.quadraticCurveTo(0, 2.2, w, -0.5);
+    ctx.moveTo(-w, -0.4);
+    ctx.quadraticCurveTo(0, 2.0, w, -0.4);
   } else {
-    ctx.moveTo(-w, 1.8);
-    ctx.bezierCurveTo(-w, hTop, w, hTop, w, 1.8);
-    ctx.moveTo(side * (w - 0.8), -4.4);
-    ctx.quadraticCurveTo(side * (w + 2.4), -6.2, side * (w + 3.2), -8.2);
+    ctx.moveTo(-w, 1.5);
+    ctx.bezierCurveTo(-w, hTop, w, hTop, w, 1.5);
+    const flickLift = eyeStyle === 'cat_eye' ? -8.6 : -6.6;
+    ctx.moveTo(side * (w - 0.8), -3.8);
+    ctx.quadraticCurveTo(side * (w + 2.2), flickLift + 1.8, side * (w + 3.0), flickLift);
   }
   ctx.stroke();
 
@@ -177,74 +207,88 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
 
 function drawExpressionMouth(ctx, exprId, mood) {
   ctx.save();
-  ctx.strokeStyle = LASH_INK;
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = MOUTH_INK;
+  ctx.lineWidth = 2.1;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   const e = mood === 'excited' ? 'big_grin' : mood === 'surprised' ? 'surprised_o' : exprId || 'smile';
-  if (e === 'big_grin') {
+  if (e === 'big_grin' || e === 'cheery_laugh') {
     ctx.fillStyle = '#E8756C';
     ctx.beginPath();
-    ctx.moveTo(-11, 19);
-    ctx.quadraticCurveTo(0, 17, 11, 19);
-    ctx.quadraticCurveTo(0, 32, -11, 19);
+    ctx.moveTo(-9.0, 20.5);
+    ctx.quadraticCurveTo(0, 18.8, 9.0, 20.5);
+    ctx.quadraticCurveTo(0, 30.2, -9.0, 20.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else if (e === 'cat_mouth') {
     ctx.beginPath();
-    ctx.moveTo(-9.5, 20.5);
-    ctx.quadraticCurveTo(-4.8, 26, 0, 21);
-    ctx.quadraticCurveTo(4.8, 26, 9.5, 20.5);
+    ctx.moveTo(-7.8, 21.5);
+    ctx.quadraticCurveTo(-3.9, 25.8, 0, 21.6);
+    ctx.quadraticCurveTo(3.9, 25.8, 7.8, 21.5);
     ctx.stroke();
   } else if (e === 'blep') {
     ctx.beginPath();
-    ctx.moveTo(-9.5, 20);
-    ctx.quadraticCurveTo(0, 27, 9.5, 20);
+    ctx.moveTo(-7.5, 21.2);
+    ctx.quadraticCurveTo(0, 26.2, 7.5, 21.2);
     ctx.stroke();
     ctx.fillStyle = '#F2818D';
     ctx.beginPath();
-    ctx.ellipse(2, 25, 4.2, 4.8, 0.1, 0, Math.PI * 2);
+    ctx.ellipse(1.6, 25, 3.6, 4.0, 0.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   } else if (e === 'pout') {
     ctx.beginPath();
-    ctx.moveTo(-6.5, 24);
-    ctx.quadraticCurveTo(0, 20, 6.5, 24);
+    ctx.moveTo(-5.5, 24.2);
+    ctx.quadraticCurveTo(0, 20.5, 5.5, 24.2);
     ctx.stroke();
-  } else if (e === 'surprised_o' || e === 'star_awe') {
+  } else if (e === 'surprised_o' || e === 'star_awe' || e === 'whistle') {
     ctx.fillStyle = '#DE7368';
     ctx.beginPath();
-    ctx.ellipse(0, 23.5, e === 'star_awe' ? 6 : 4.2, e === 'star_awe' ? 6.5 : 4.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 23.0, e === 'whistle' ? 3.0 : e === 'star_awe' ? 5.2 : 3.8, e === 'whistle' ? 3.2 : e === 'star_awe' ? 5.8 : 4.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else if (e === 'smirk') {
+  } else if (e === 'smirk' || e === 'fang_grin') {
     ctx.beginPath();
-    ctx.moveTo(-8.5, 22);
-    ctx.quadraticCurveTo(2, 27, 10.5, 18.5);
+    ctx.moveTo(-7.2, 22.0);
+    ctx.quadraticCurveTo(1.5, 26.5, 8.6, 19.6);
     ctx.stroke();
+    if (e === 'fang_grin') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(4.0, 22.2);
+      ctx.lineTo(6.0, 25.0);
+      ctx.lineTo(6.8, 21.0);
+      ctx.closePath();
+      ctx.fill();
+    }
   } else if (e === 'kissy') {
     ctx.beginPath();
-    ctx.moveTo(-3, 20.5);
-    ctx.quadraticCurveTo(3, 22.5, -1, 24.5);
-    ctx.quadraticCurveTo(4, 26.5, -2, 28.5);
+    ctx.moveTo(-2.4, 21.0);
+    ctx.quadraticCurveTo(2.6, 22.8, -0.8, 24.4);
+    ctx.quadraticCurveTo(3.2, 26.0, -1.6, 27.6);
     ctx.stroke();
-  } else if (e === 'puffy_cheek') {
-    ctx.fillStyle = 'rgba(255, 134, 122, 0.52)';
+  } else if (e === 'puffy_cheek' || e === 'shy_blush') {
+    ctx.fillStyle = 'rgba(255, 134, 122, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(-22, 18, 11, 7.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(22, 18, 11, 7.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(-22, 18, 10.5, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(22, 18, 10.5, 7, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(-6, 22.5);
-    ctx.lineTo(6, 22.5);
+    if (e === 'shy_blush') {
+      ctx.moveTo(-5.5, 22.0);
+      ctx.quadraticCurveTo(0, 25.5, 5.5, 22.0);
+    } else {
+      ctx.moveTo(-5.2, 22.8);
+      ctx.lineTo(5.2, 22.8);
+    }
     ctx.stroke();
   } else {
-    // Classic sweet warm ACNH smile
+    // Classic sweet warm ACNH smile (-7.5..+7.5, y=+21.5)
     ctx.beginPath();
-    ctx.moveTo(-9.5, 20);
-    ctx.quadraticCurveTo(0, 29, 9.5, 20);
+    ctx.moveTo(-7.5, 21.5);
+    ctx.quadraticCurveTo(0, 27.6, 7.5, 21.5);
     ctx.stroke();
   }
   ctx.restore();
@@ -253,8 +297,8 @@ function drawExpressionMouth(ctx, exprId, mood) {
 function drawCustomFullFaceMask(ctx, dataUrl) {
   ctx.save();
   ctx.fillStyle = '#FFFDF8';
-  ctx.strokeStyle = 'rgba(130, 96, 68, 0.36)';
-  ctx.lineWidth = 2.0;
+  ctx.strokeStyle = 'rgba(130, 96, 68, 0.34)';
+  ctx.lineWidth = 1.8;
   drawHeadPath(ctx);
   ctx.fill();
   ctx.stroke();
@@ -264,13 +308,13 @@ function drawCustomFullFaceMask(ctx, dataUrl) {
   ctx.clip();
   const img = getCachedImage(dataUrl);
   if (img) {
-    ctx.drawImage(img, -40, -37, 80, 74);
+    ctx.drawImage(img, -39, -36, 78, 70);
   } else {
     ctx.strokeStyle = 'rgba(130, 100, 75, 0.28)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(-13, -1, 6, 0, Math.PI * 2);
-    ctx.arc(13, -1, 6, 0, Math.PI * 2);
+    ctx.arc(-13, 0, 5.5, 0, Math.PI * 2);
+    ctx.arc(13, 0, 5.5, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = '#A88A6B';
     ctx.font = 'bold 10px sans-serif';
@@ -281,7 +325,7 @@ function drawCustomFullFaceMask(ctx, dataUrl) {
 
   ctx.fillStyle = 'rgba(255,255,255,0.28)';
   ctx.beginPath();
-  ctx.ellipse(-15, -18, 9, 4, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(-14, -18, 9, 4, -0.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -296,32 +340,32 @@ function drawHeadFrontContent(ctx, avatar, anim = {}) {
   const blink = anim.blink || mood === 'blink';
   const excited = mood === 'excited';
 
-  // Soft smaller ears tucked slightly lower with warm inner blush
+  // Smaller, lower tucked ears (rx=5.8, ry=7.2, x=±37, y=+11)
   for (const sx of [-1, 1]) {
-    const eg = ctx.createRadialGradient(sx * 39, 4, 1, sx * 39, 7, 10);
+    const eg = ctx.createRadialGradient(sx * 36.5, 9, 1, sx * 37, 11, 7.5);
     eg.addColorStop(0, SKIN);
     eg.addColorStop(1, SKIN_SHADE);
     ctx.fillStyle = eg;
     ctx.strokeStyle = SKIN_RIM;
-    ctx.lineWidth = 1.0;
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.arc(sx * 39.5, 7, 8.8, 0, Math.PI * 2);
+    ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = 'rgba(235, 134, 118, 0.25)';
+    ctx.fillStyle = 'rgba(235, 134, 118, 0.24)';
     ctx.beginPath();
-    ctx.arc(sx * 39, 7.5, 4.4, 0, Math.PI * 2);
+    ctx.ellipse(sx * 36.5, 11.4, 2.8, 3.6, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Sculpted 3D clay head
-  const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 46);
+  // Sculpted 3D clay head (y=-36..+34, w=76)
+  const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
   headGrad.addColorStop(0, SKIN_HIGHLIGHT);
-  headGrad.addColorStop(0.62, SKIN);
+  headGrad.addColorStop(0.64, SKIN);
   headGrad.addColorStop(1, SKIN_SHADE);
   ctx.fillStyle = headGrad;
   ctx.strokeStyle = SKIN_RIM;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.1;
   drawHeadPath(ctx);
   ctx.fill();
   ctx.stroke();
@@ -329,33 +373,35 @@ function drawHeadFrontContent(ctx, avatar, anim = {}) {
   if (acc && acc.style === 'custom_mask') {
     drawCustomFullFaceMask(ctx, avatar.customMaskData);
   } else {
-    // Feathered soft peach-coral blush gradients (NO hard solid ovals!)
+    // Feathered peach-pink blush placed low (x=±23, y=+17)
     for (const sx of [-1, 1]) {
-      const bg = ctx.createRadialGradient(sx * 24, 16, 1, sx * 24, 16, 13);
-      bg.addColorStop(0, 'rgba(255, 136, 118, 0.48)');
-      bg.addColorStop(0.65, 'rgba(255, 136, 118, 0.16)');
-      bg.addColorStop(1, 'rgba(255, 136, 118, 0)');
+      const bg = ctx.createRadialGradient(sx * 23, 17, 1, sx * 23, 17, 11.5);
+      bg.addColorStop(0, 'rgba(255, 138, 120, 0.44)');
+      bg.addColorStop(0.6, 'rgba(255, 138, 120, 0.14)');
+      bg.addColorStop(1, 'rgba(255, 138, 120, 0)');
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.ellipse(sx * 24, 16, 13, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx * 23, 17, 11.5, 7.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    drawEyebrow(ctx, -1, eyeStyle, expr);
+    drawEyebrow(ctx, 1, eyeStyle, expr);
     drawSingleEye(ctx, -1, eyeStyle, eyeColor, blink, excited);
     drawSingleEye(ctx, 1, eyeStyle, eyeColor, blink, excited);
 
-    // Cute 3D sculpted coral-peach nose (Ref 1 & Ref 3!)
-    ctx.fillStyle = 'rgba(176, 98, 66, 0.22)';
+    // Dainty soft-salmon pill nose (rx=3.6, ry=2.2, y=+15.2, #E98B68)
+    ctx.fillStyle = 'rgba(176, 98, 66, 0.14)';
     ctx.beginPath();
-    ctx.ellipse(0, 15.6, 5.2, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 16.4, 3.6, 1.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    const ng = ctx.createRadialGradient(-1.6, 11.8, 0.8, 0, 13.5, 6);
-    ng.addColorStop(0, '#FFA885');
-    ng.addColorStop(0.55, '#EE7E52');
-    ng.addColorStop(1, '#CC5B34');
-    ctx.fillStyle = ng;
+    ctx.fillStyle = '#E98B68';
     ctx.beginPath();
-    ctx.ellipse(0, 13.5, 5.2, 3.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 15.2, 3.6, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(-1.0, 14.5, 1.4, 0.7, -0.2, 0, Math.PI * 2);
     ctx.fill();
 
     drawExpressionMouth(ctx, expr, mood);
@@ -375,18 +421,19 @@ export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
 
-  // Feathered ground contact shadow
-  const shg = ctx.createRadialGradient(0, 93, 2, 0, 93, 31);
+  // Feathered ground contact shadow right under shoes (y=+130)
+  const shg = ctx.createRadialGradient(0, 130, 2, 0, 130, 32);
   shg.addColorStop(0, 'rgba(72, 48, 22, 0.22)');
   shg.addColorStop(1, 'rgba(72, 48, 22, 0)');
   ctx.fillStyle = shg;
   ctx.beginPath();
-  ctx.ellipse(0, 93, 31, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 130, 32, 7.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(0, bob);
 
   drawBackProps(ctx, acc, 0, false);
+  drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
   drawNaturalBodyAndOutfit(
     ctx,
     outfit,
@@ -394,11 +441,10 @@ export function drawAvatarFront(ctx, x, y, scale, avatar = {}, anim = {}) {
     { ...anim, hasBackpack: acc && acc.style === 'backpack' },
     avatar.customTeeData
   );
-  drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
 
-  // Soft shaded neck
+  // Slender neck connecting head to shoulders (11px wide, y=+31..+41)
   ctx.fillStyle = SKIN_SHADE;
-  ctx.fillRect(-7, 23, 14, 11);
+  ctx.fillRect(-5.5, 31, 11, 11);
 
   drawHeadFrontContent(ctx, avatar, anim);
 
@@ -426,14 +472,14 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   ctx.scale(scale, scale);
 
   if (sliding) {
-    ctx.translate(0, 26);
-    ctx.scale(1.12, 0.66);
+    ctx.translate(0, 34);
+    ctx.scale(1.1, 0.66);
   }
 
-  const legL = jumping ? -0.82 : Math.sin(stride);
-  const legR = jumping ? -0.82 : -Math.sin(stride);
-  const armL = celebrate ? 0 : jumping ? -0.55 : Math.sin(stride) * 0.4;
-  const armR = celebrate ? 0 : jumping ? -0.55 : -Math.sin(stride) * 0.4;
+  const legL = jumping ? -0.9 : Math.sin(stride);
+  const legR = jumping ? -0.9 : -Math.sin(stride);
+  const armL = celebrate ? 0 : jumping ? -0.45 : Math.sin(stride) * 0.35;
+  const armR = celebrate ? 0 : jumping ? -0.45 : -Math.sin(stride) * 0.35;
   const bob = jumping ? 0 : Math.abs(Math.cos(stride)) * -4;
 
   ctx.translate(0, bob);
@@ -441,11 +487,14 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   if (lookBack) {
     // Mario-Kart Style Look-Back / 만세 Celebration Pose!
     drawBackProps(ctx, acc, 0, true);
-    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, celebrate }, avatar.customTeeData);
     drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
+    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, celebrate }, avatar.customTeeData);
+
+    ctx.fillStyle = SKIN_SHADE;
+    ctx.fillRect(-5.5, 31, 11, 11);
 
     ctx.save();
-    ctx.rotate(celebrate ? Math.sin((runState.time || 0) * 10) * 0.12 : -0.08);
+    ctx.rotate(celebrate ? Math.sin((runState.time || 0) * 10) * 0.11 : -0.08);
     drawHeadFrontContent(ctx, avatar, { mood: celebrate ? 'excited' : 'happy' });
     ctx.restore();
 
@@ -455,7 +504,7 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
       for (let i = 0; i < 4; i++) {
         const ang = t * 5 + (i * Math.PI) / 2;
         ctx.beginPath();
-        ctx.arc(Math.cos(ang) * 52, -22 + Math.sin(ang) * 18, 5.5, 0, Math.PI * 2);
+        ctx.arc(Math.cos(ang) * 52, -20 + Math.sin(ang) * 18, 5.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -465,34 +514,37 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
     for (const sx of [-1, 1]) {
       ctx.fillStyle = SKIN_SHADE;
       ctx.beginPath();
-      ctx.arc(sx * 39.5, 7, 8.8, 0, Math.PI * 2);
+      ctx.ellipse(sx * 37, 11, 5.8, 7.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 46);
+    ctx.fillStyle = SKIN_SHADE;
+    ctx.fillRect(-5.5, 31, 11, 11);
+
+    const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
     headGrad.addColorStop(0, SKIN_HIGHLIGHT);
-    headGrad.addColorStop(0.62, SKIN);
+    headGrad.addColorStop(0.64, SKIN);
     headGrad.addColorStop(1, SKIN_SHADE);
     ctx.fillStyle = headGrad;
     ctx.strokeStyle = SKIN_RIM;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.1;
     drawHeadPath(ctx);
     ctx.fill();
     ctx.stroke();
 
     if (!wig || wig.style === 'bald') {
-      const hg = ctx.createRadialGradient(-12, -21, 2, -10, -20, 15);
+      const hg = ctx.createRadialGradient(-12, -21, 2, -10, -20, 14);
       hg.addColorStop(0, 'rgba(255, 252, 240, 0.72)');
       hg.addColorStop(1, 'rgba(255, 252, 240, 0)');
       ctx.fillStyle = hg;
       ctx.beginPath();
-      ctx.ellipse(-10, -20, 14, 7, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-10, -20, 13, 6.5, -0.35, 0, Math.PI * 2);
       ctx.fill();
     } else {
       drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, true);
     }
 
-    if (acc && ['flower_crown', 'headband_ribbon', 'cat_ears', 'bunny_ears', 'crown', 'detective_hat', 'ribbon_pin'].includes(acc.style)) {
+    if (acc && ['flower_crown', 'headband_ribbon', 'cat_ears', 'bunny_ears', 'crown', 'detective_hat', 'ribbon_pin', 'halo'].includes(acc.style)) {
       drawAccessoryFront(ctx, acc);
     }
     drawBackProps(ctx, acc, 0, true);

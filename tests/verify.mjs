@@ -5,7 +5,8 @@ import path from 'node:path';
 
 import { CLUSTERS, LEVELS, getLevel } from '../src/data/worlds.js';
 import {
-  WIGS, HAIR_COLORS, EYE_STYLES, EXPRESSIONS, OUTFITS, ACCESSORIES, HOUSE_TIERS, FURNITURE,
+  WIGS, HAIR_COLORS, EYE_STYLES, EXPRESSIONS, OUTFITS, ACCESSORIES, JUMP_EFFECTS,
+  HOUSE_TIERS, WALLPAPERS, FLOORINGS, FURNITURE,
   rotateCells, canPlaceFurniture, minManhattanDistance, rollLevelRandomBox
 } from '../src/data/catalog.js';
 import {
@@ -33,24 +34,28 @@ for (let i = 1; i <= 100; i++) {
 assert.ok(getLevel(100).distance > getLevel(1).distance, 'Distance must scale up');
 assert.ok(getLevel(100).baseSpeed > getLevel(1).baseSpeed, 'Speed must scale up');
 
-// 2. Catalog uniqueness, v2 expanded counts & Battleship grid math
-assert.ok(WIGS.length >= 20, `Expected >=20 wigs, got ${WIGS.length}`);
-assert.ok(HAIR_COLORS.length >= 18, `Expected >=18 hair colors, got ${HAIR_COLORS.length}`);
-assert.ok(EYE_STYLES.length >= 10, `Expected >=10 eye styles, got ${EYE_STYLES.length}`);
-assert.ok(EXPRESSIONS.length >= 10, `Expected >=10 expressions, got ${EXPRESSIONS.length}`);
-assert.ok(OUTFITS.length >= 24, `Expected >=24 outfits, got ${OUTFITS.length}`);
-assert.ok(ACCESSORIES.length >= 15, `Expected >=15 accessories, got ${ACCESSORIES.length}`);
-assert.ok(FURNITURE.length >= 18, `Expected >=18 furniture, got ${FURNITURE.length}`);
+// 2. Catalog uniqueness, v4 expanded counts & Battleship grid math
+assert.ok(WIGS.length >= 28, `Expected >=28 wigs, got ${WIGS.length}`);
+assert.ok(HAIR_COLORS.length >= 24, `Expected >=24 hair colors, got ${HAIR_COLORS.length}`);
+assert.ok(EYE_STYLES.length >= 14, `Expected >=14 eye styles, got ${EYE_STYLES.length}`);
+assert.ok(EXPRESSIONS.length >= 14, `Expected >=14 expressions, got ${EXPRESSIONS.length}`);
+assert.ok(OUTFITS.length >= 34, `Expected >=34 outfits, got ${OUTFITS.length}`);
+assert.ok(ACCESSORIES.length >= 22, `Expected >=22 accessories, got ${ACCESSORIES.length}`);
+assert.ok(JUMP_EFFECTS.length >= 12, `Expected >=12 jump effects, got ${JUMP_EFFECTS.length}`);
+assert.ok(FURNITURE.length >= 30, `Expected >=30 furniture, got ${FURNITURE.length}`);
+assert.ok(WALLPAPERS.length >= 12, `Expected >=12 wallpapers, got ${WALLPAPERS.length}`);
+assert.ok(FLOORINGS.length >= 12, `Expected >=12 floorings, got ${FLOORINGS.length}`);
 for (const [label, list] of [
   ['WIGS', WIGS], ['HAIR_COLORS', HAIR_COLORS], ['EYE_STYLES', EYE_STYLES],
-  ['EXPRESSIONS', EXPRESSIONS], ['OUTFITS', OUTFITS], ['ACCESSORIES', ACCESSORIES], ['FURNITURE', FURNITURE]
+  ['EXPRESSIONS', EXPRESSIONS], ['OUTFITS', OUTFITS], ['ACCESSORIES', ACCESSORIES],
+  ['JUMP_EFFECTS', JUMP_EFFECTS], ['FURNITURE', FURNITURE], ['WALLPAPERS', WALLPAPERS], ['FLOORINGS', FLOORINGS]
 ]) {
   const ids = new Set(list.map((x) => x.id));
   assert.equal(ids.size, list.length, `${label} has duplicate IDs`);
 }
-assert.equal(HOUSE_TIERS.length, 4);
+assert.equal(HOUSE_TIERS.length, 5);
 assert.equal(HOUSE_TIERS[0].gridSize, 3);
-assert.equal(HOUSE_TIERS[3].gridSize, 6);
+assert.equal(HOUSE_TIERS[4].gridSize, 7);
 
 // Check L-shape rotation bounds
 const lShape = FURNITURE.find((f) => f.id === 'corner_sofa').cells;
@@ -71,23 +76,33 @@ const starterProfile = {
   ownedExpressions: ['smile'],
   ownedOutfits: ['starter'],
   ownedAccessories: ['none'],
+  ownedJumpEffects: ['none'],
+  ownedWallpapers: ['cream_wall'],
+  ownedFloorings: ['wood_floor'],
   ownedFurniture: ['plant_small', 'camp_mat']
 };
 const seenKinds = new Set();
-for (let i = 0; i < 60; i++) {
+for (let i = 0; i < 160; i++) {
   const r = rollLevelRandomBox(starterProfile, 1 + (i % 20));
   seenKinds.add(r.kind);
   if (r.kind === 'avatar') {
     assert.ok(r.item && r.item.id !== 'none' && r.item.id !== 'starter', 'Random box must not drop starter avatar item');
   } else if (r.kind === 'furniture') {
     assert.ok(r.item && !starterProfile.ownedFurniture.includes(r.item.id), 'Must not drop already owned furniture');
+  } else if (r.kind === 'wallpaper') {
+    assert.ok(r.item && !starterProfile.ownedWallpapers.includes(r.item.id), 'Must not drop already owned wallpaper');
+  } else if (r.kind === 'flooring') {
+    assert.ok(r.item && !starterProfile.ownedFloorings.includes(r.item.id), 'Must not drop already owned flooring');
   } else if (r.kind === 'points') {
     assert.ok(r.amount >= 80 && r.amount % 10 === 0, `Unexpected points drop: ${r.amount}`);
   } else {
     assert.fail(`Unexpected random box kind: ${r.kind}`);
   }
 }
-assert.ok(seenKinds.has('avatar') && seenKinds.has('furniture') && seenKinds.has('points'), `Expected all 3 drop kinds, got: ${[...seenKinds]}`);
+assert.ok(
+  seenKinds.has('avatar') && seenKinds.has('furniture') && seenKinds.has('points') && seenKinds.has('wallpaper') && seenKinds.has('flooring'),
+  `Expected all 5 drop kinds, got: ${[...seenKinds]}`
+);
 
 const fullProfile = {
   ownedWigs: WIGS.map((w) => w.id),
@@ -96,6 +111,9 @@ const fullProfile = {
   ownedExpressions: EXPRESSIONS.map((e) => e.id),
   ownedOutfits: OUTFITS.map((o) => o.id),
   ownedAccessories: ACCESSORIES.map((a) => a.id),
+  ownedJumpEffects: JUMP_EFFECTS.map((j) => j.id),
+  ownedWallpapers: WALLPAPERS.map((w) => w.id),
+  ownedFloorings: FLOORINGS.map((f) => f.id),
   ownedFurniture: FURNITURE.map((f) => f.id)
 };
 for (let i = 0; i < 10; i++) {
@@ -187,9 +205,16 @@ console.log('ALL VERIFICATIONS PASSED:', {
   levels: LEVELS.length,
   uniqueNames: uniqueNames.size,
   wigs: WIGS.length,
+  hairColors: HAIR_COLORS.length,
+  eyeStyles: EYE_STYLES.length,
+  expressions: EXPRESSIONS.length,
   outfits: OUTFITS.length,
   accessories: ACCESSORIES.length,
+  jumpEffects: JUMP_EFFECTS.length,
+  houseTiers: HOUSE_TIERS.length,
   furniture: FURNITURE.length,
+  wallpapers: WALLPAPERS.length,
+  floorings: FLOORINGS.length,
   animals: ANIMAL_BANK.length,
   english: ENGLISH_BANK.length,
   korean: KOREAN_BANK.length,

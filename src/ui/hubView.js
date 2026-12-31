@@ -7,7 +7,7 @@ import { SUBJECT_LABELS, DIFFICULTY_TIERS, getDifficultyTier } from '../data/qui
 import { drawAvatarFront } from '../render/avatarRenderer.js';
 import { drawHouseExterior } from '../render/houseRenderer.js';
 import { playTap } from '../audio/sfx.js';
-import { escapeHtml } from './dom.js';
+import { escapeHtml, setupRetinaCanvas } from './dom.js';
 
 let dioramaRaf = null;
 let dioramaTime = 0;
@@ -161,15 +161,17 @@ export function renderHubView(container, actions) {
 
   const canvas = container.querySelector('#hub-diorama-canvas');
   if (canvas) {
-    const ctx = canvas.getContext('2d');
+    const w = 420;
+    const h = 158;
+    const { ctx } = setupRetinaCanvas(canvas, w, h);
+    canvas.style.width = '100%';
+    canvas.style.height = '158px';
     const drawFrame = () => {
       if (!document.body.contains(canvas)) {
         dioramaRaf = null;
         return;
       }
       dioramaTime += 0.032;
-      const w = canvas.width;
-      const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
       const pal = level.palette;
@@ -209,15 +211,15 @@ export function renderHubView(container, actions) {
       ctx.closePath();
       ctx.fill();
 
-      drawHouseExterior(ctx, 308, 98, 0.84, profile.houseTier, dioramaTime);
+      drawHouseExterior(ctx, 308, 98, 0.82, profile.houseTier, dioramaTime);
 
       const isBlink = Math.sin(dioramaTime * 0.7) > 0.96;
-      const bob = Math.sin(dioramaTime * 2.2) * 2.5;
-      drawAvatarFront(ctx, 134, 72, 0.78, profile, {
+      const bob = Math.sin(dioramaTime * 2.2) * 2.2;
+      drawAvatarFront(ctx, 162, 74, 0.56, profile, {
         bob,
         blink: isBlink,
         mood: 'happy',
-        armR: -0.25 + Math.sin(dioramaTime * 3) * 0.25
+        armR: -0.22 + Math.sin(dioramaTime * 3) * 0.22
       });
 
       dioramaRaf = requestAnimationFrame(drawFrame);
