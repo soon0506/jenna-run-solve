@@ -174,6 +174,7 @@ function readPngDims(filePath) {
 }
 assert.deepEqual(readPngDims(path.join(ROOT, 'assets/icon-192.png')), { w: 192, h: 192 });
 assert.deepEqual(readPngDims(path.join(ROOT, 'assets/icon-512.png')), { w: 512, h: 512 });
+assert.deepEqual(readPngDims(path.join(ROOT, 'assets/apple-touch-icon.png')), { w: 180, h: 180 });
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
 assert.equal(manifest.start_url, './');

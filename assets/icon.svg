@@ -1,129 +1,221 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8FD8FF"/>
-      <stop offset="68%" stop-color="#D7F4FF"/>
-      <stop offset="100%" stop-color="#FFF3CE"/>
+      <stop offset="0%" stop-color="#6AC4FF"/>
+      <stop offset="60%" stop-color="#B9E9FF"/>
+      <stop offset="100%" stop-color="#FFF0C4"/>
     </linearGradient>
-    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8CD468"/>
-      <stop offset="100%" stop-color="#5EB046"/>
+    <radialGradient id="sunGlow" cx="50%" cy="40%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="60%" stop-color="#FFF7D4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFF7D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BE06E"/>
+      <stop offset="100%" stop-color="#5EB346"/>
     </linearGradient>
-    <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFF099"/>
-      <stop offset="55%" stop-color="#FFD038"/>
-      <stop offset="100%" stop-color="#E5981A"/>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84D15A"/>
+      <stop offset="100%" stop-color="#4A993A"/>
     </linearGradient>
-    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFE4CA"/>
-      <stop offset="100%" stop-color="#F7C79D"/>
+    <radialGradient id="skin" cx="42%" cy="35%" r="64%">
+      <stop offset="0%" stop-color="#FFF2E6"/>
+      <stop offset="64%" stop-color="#FFE0C4"/>
+      <stop offset="100%" stop-color="#EDB58C"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7D272"/>
+      <stop offset="50%" stop-color="#E8B84E"/>
+      <stop offset="100%" stop-color="#BE8B22"/>
     </linearGradient>
+    <linearGradient id="bolero" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F25648"/>
+      <stop offset="100%" stop-color="#C42B20"/>
+    </linearGradient>
+    <linearGradient id="apron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF5"/>
+      <stop offset="100%" stop-color="#F0E3BF"/>
+    </linearGradient>
+    <linearGradient id="irisBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3970"/>
+      <stop offset="58%" stop-color="#3966C4"/>
+      <stop offset="100%" stop-color="#5E8CE6"/>
+    </linearGradient>
+    <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF8876" stop-opacity="0.52"/>
+      <stop offset="65%" stop-color="#FF8876" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FF8876" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="boxTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF5A8"/>
+      <stop offset="100%" stop-color="#FFD447"/>
+    </linearGradient>
+    <linearGradient id="boxFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD84D"/>
+      <stop offset="100%" stop-color="#E59819"/>
+    </linearGradient>
+    <clipPath id="badgeClip">
+      <rect x="0" y="0" width="512" height="512" rx="112"/>
+    </clipPath>
+    <clipPath id="eyeClipL">
+      <path d="M -24 5 C -24 -27, 24 -27, 24 5 Q 24 23, 0 23 Q -24 23, -24 5 Z"/>
+    </clipPath>
+    <clipPath id="eyeClipR">
+      <path d="M -24 5 C -24 -27, 24 -27, 24 5 Q 24 23, 0 23 Q -24 23, -24 5 Z"/>
+    </clipPath>
   </defs>
 
-  <!-- Rounded sky card background -->
-  <rect x="0" y="0" width="512" height="512" rx="108" fill="url(#sky)"/>
+  <g clip-path="url(#badgeClip)">
+    <!-- Sunny sky + golden glow -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#sky)"/>
+    <circle cx="256" cy="215" r="245" fill="url(#sunGlow)"/>
 
-  <!-- Sunburst glow -->
-  <circle cx="256" cy="210" r="165" fill="#FFFFFF" opacity="0.28"/>
+    <!-- Soft clouds -->
+    <g fill="#FFFFFF" opacity="0.88">
+      <ellipse cx="96" cy="126" rx="48" ry="20"/>
+      <circle cx="78" cy="112" r="22"/>
+      <circle cx="110" cy="108" r="24"/>
+      <ellipse cx="426" cy="116" rx="40" ry="17"/>
+      <circle cx="412" cy="104" r="18"/>
+      <circle cx="440" cy="105" r="16"/>
+    </g>
 
-  <!-- Soft clouds -->
-  <g fill="#FFFFFF" opacity="0.88">
-    <ellipse cx="96" cy="126" rx="46" ry="22"/>
-    <circle cx="80" cy="112" r="24"/>
-    <circle cx="112" cy="108" r="26"/>
-    <ellipse cx="420" cy="148" rx="42" ry="20"/>
-    <circle cx="408" cy="134" r="22"/>
-    <circle cx="436" cy="136" r="20"/>
-  </g>
+    <!-- Rolling sunlit meadow + tiny winding cream path -->
+    <ellipse cx="120" cy="488" rx="260" ry="132" fill="url(#hillBack)"/>
+    <ellipse cx="412" cy="496" rx="245" ry="126" fill="url(#hillFront)"/>
+    <path d="M 184 512 C 218 446, 224 416, 250 386 L 288 386 C 296 420, 314 452, 344 512 Z" fill="#F6E5C5" opacity="0.9"/>
 
-  <!-- Rolling meadow -->
-  <ellipse cx="140" cy="465" rx="230" ry="118" fill="#7AC85A"/>
-  <ellipse cx="385" cy="472" rx="220" ry="112" fill="url(#hill)"/>
-  <!-- Tiny warm path -->
-  <path d="M 208 512 L 240 412 L 272 412 L 304 512 Z" fill="#F2DEC0"/>
+    <!-- Tiny pastel sparkles -->
+    <g fill="#FFFCE0">
+      <path d="M104 202 L110 218 L126 224 L110 230 L104 246 L98 230 L82 224 L98 218 Z"/>
+      <path d="M372 132 L376 142 L386 146 L376 150 L372 160 L368 150 L358 146 L368 142 Z"/>
+    </g>
+    <circle cx="128" cy="292" r="10" fill="#FF9AC8" opacity="0.85"/>
+    <circle cx="452" cy="284" r="9" fill="#8CE8FF" opacity="0.9"/>
 
-  <!-- Floating coins & sparkle -->
-  <g transform="translate(88 265) rotate(-14)">
-    <circle r="34" fill="url(#coinGrad)" stroke="#C67B0C" stroke-width="5"/>
-    <circle r="22" fill="none" stroke="#FFF4B8" stroke-width="4" opacity="0.8"/>
-    <path d="M0 -12 L3.5 -3.5 L12 0 L3.5 3.5 L0 12 L-3.5 3.5 L-12 0 L-3.5 -3.5 Z" fill="#FFFDF0"/>
-  </g>
-  <g transform="translate(422 252) rotate(12)">
-    <circle r="30" fill="url(#coinGrad)" stroke="#C67B0C" stroke-width="5"/>
-    <text x="0" y="10" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#B56A00">?</text>
-  </g>
-  <g fill="#FFF9D6">
-    <path d="M136 168 L143 185 L160 192 L143 199 L136 216 L129 199 L112 192 L129 185 Z"/>
-    <path d="M386 178 L391 190 L403 195 L391 200 L386 212 L381 200 L369 195 L381 190 Z"/>
-  </g>
+    <!-- Gleaming golden 3D mystery quiz block -->
+    <g transform="translate(394 218) rotate(11)">
+      <ellipse cx="4" cy="52" rx="42" ry="10" fill="#5D3D18" opacity="0.16"/>
+      <rect x="-42" y="-42" width="84" height="84" rx="22" fill="url(#boxFront)"/>
+      <rect x="-38" y="-40" width="76" height="22" rx="16" fill="url(#boxTop)" opacity="0.9"/>
+      <rect x="-42" y="-42" width="84" height="84" rx="22" fill="none" stroke="#B8730B" stroke-width="5"/>
+      <rect x="-33" y="-33" width="66" height="66" rx="16" fill="none" stroke="#FFF8C4" stroke-width="3" opacity="0.6"/>
+      <text x="0" y="19" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="56" fill="#7D4204">?</text>
+      <circle cx="-24" cy="-22" r="4.5" fill="#FFFCE6" opacity="0.9"/>
+    </g>
 
-  <!-- Cute Animal-Crossing inspired body (starter tee/tank + shoulders) -->
-  <g transform="translate(256 382)">
-    <path d="M -78 96 C -76 28, -50 2, 0 2 C 50 2, 76 28, 78 96 Z" fill="#E8493A" stroke="#9C2217" stroke-width="5"/>
-    <path d="M -36 10 L 0 54 L 36 10 L 32 96 L -32 96 Z" fill="#FFF8E8"/>
-    <path d="M -40 8 Q 0 38 40 8 L 28 32 Q 0 54 -28 32 Z" fill="#F25C4D"/>
-    <circle cx="0" cy="30" r="11" fill="#FFD166" stroke="#C98A1A" stroke-width="3"/>
-    <!-- Arms -->
-    <ellipse cx="-82" cy="40" rx="22" ry="30" transform="rotate(28 -82 40)" fill="#FFE0C2" stroke="#C88D63" stroke-width="4"/>
-    <ellipse cx="82" cy="40" rx="22" ry="30" transform="rotate(-28 82 40)" fill="#FFE0C2" stroke="#C88D63" stroke-width="4"/>
-  </g>
+    <!-- Soft-3D v4 Character Bust -->
+    <g transform="translate(232 254)">
+      <!-- Back fluffy A-line golden bob -->
+      <path d="M -110 -34 C -106 -112, -62 -128, 0 -128 C 62 -128, 106 -112, 110 -34 C 130 26, 140 72, 120 92 Q 94 108, 60 96 L -60 96 Q -94 108, -120 92 C -140 72, -130 26, -110 -34 Z" fill="url(#hair)" stroke="#9C6E19" stroke-width="3" stroke-opacity="0.4"/>
 
-  <!-- Neck -->
-  <rect x="234" y="348" width="44" height="36" rx="14" fill="#F1BD92"/>
-
-  <!-- Cute Character Head -->
-  <g transform="translate(256 244)">
-    <!-- Back hair bob -->
-    <path d="M -122 10 C -130 -68, -94 -126, 0 -126 C 94 -126, 130 -68, 122 10 C 122 48, 108 72, 92 78 L -92 78 C -108 72, -122 48, -122 10 Z" fill="#DFA73E" stroke="#8F5D14" stroke-width="6"/>
-    <!-- Ears -->
-    <circle cx="-112" cy="18" r="24" fill="#F5C398" stroke="#C2845A" stroke-width="4"/>
-    <circle cx="112" cy="18" r="24" fill="#F5C398" stroke="#C2845A" stroke-width="4"/>
-    <!-- Face -->
-    <ellipse cx="0" cy="16" rx="108" ry="96" fill="url(#skin)" stroke="#C2845A" stroke-width="5"/>
-    <!-- Hair bangs -->
-    <path d="M -112 -14 C -106 -96, -54 -118, 0 -118 C 54 -118, 106 -96, 112 -14 C 88 -26, 62 -24, 42 -12 L 26 -38 L 12 -14 C -6 -24, -24 -24, -40 -12 L -56 -36 L -70 -14 C -84 -20, -100 -20, -112 -14 Z" fill="#E8B64F" stroke="#8F5D14" stroke-width="5" stroke-linejoin="round"/>
-    <!-- Hair shine -->
-    <ellipse cx="-32" cy="-76" rx="34" ry="12" transform="rotate(-12 -32 -76)" fill="#FFF2B8" opacity="0.65"/>
-    <!-- Flower crown accent -->
-    <g transform="translate(0 -92)">
-      <path d="M -66 10 Q 0 -12 66 10" fill="none" stroke="#4D9E4A" stroke-width="10" stroke-linecap="round"/>
-      <g transform="translate(-38 -2)">
-        <circle r="18" fill="#FF7369" stroke="#B6372E" stroke-width="3"/>
-        <circle r="7" fill="#FFE066"/>
+      <!-- Cheerful raised arms & plush spherical hands -->
+      <g transform="translate(-52 134) rotate(32)">
+        <ellipse cx="0" cy="8" rx="24" ry="26" fill="url(#bolero)"/>
+        <rect x="-15" y="18" width="30" height="64" rx="15" fill="url(#skin)"/>
+        <circle cx="0" cy="86" r="21" fill="url(#skin)"/>
       </g>
-      <g transform="translate(0 -8)">
-        <circle r="19" fill="#FFFFFF" stroke="#D5C2A5" stroke-width="3"/>
-        <circle r="7" fill="#FFAE34"/>
+      <g transform="translate(52 134) rotate(-132)">
+        <ellipse cx="0" cy="8" rx="24" ry="26" fill="url(#bolero)"/>
+        <rect x="-15" y="18" width="30" height="64" rx="15" fill="url(#skin)"/>
+        <circle cx="0" cy="86" r="21" fill="url(#skin)"/>
       </g>
-      <g transform="translate(38 -2)">
-        <circle r="18" fill="#FFAD54" stroke="#BC6A1A" stroke-width="3"/>
-        <circle r="7" fill="#6D4325"/>
+
+      <!-- Red bolero + cream pleated ruffled apron dress -->
+      <path d="M -46 128 Q 0 118, 46 128 C 66 150, 88 212, 104 282 L -104 282 C -88 212, -66 150, -46 128 Z" fill="url(#bolero)"/>
+      <path d="M -32 130 L 32 130 C 52 170, 78 228, 86 276 L -86 276 C -78 228, -52 170, -32 130 Z" fill="url(#apron)"/>
+      <path d="M -52 184 Q 0 194, 52 184 L 56 198 Q 0 208, -56 198 Z" fill="#F2E6C2"/>
+      <!-- Bolero chest curves -->
+      <path d="M -48 128 Q -18 128, -8 150 C -18 168, -42 186, -66 178 C -68 158, -60 138, -48 128 Z" fill="url(#bolero)"/>
+      <path d="M 48 128 Q 18 128, 8 150 C 18 168, 42 186, 66 178 C 68 158, 60 138, 48 128 Z" fill="url(#bolero)"/>
+      <!-- Plush red bow -->
+      <g transform="translate(0 146)">
+        <ellipse cx="-22" cy="0" rx="22" ry="13" transform="rotate(14 -22 0)" fill="#F25042"/>
+        <ellipse cx="22" cy="0" rx="22" ry="13" transform="rotate(-14 22 0)" fill="#F25042"/>
+        <circle cx="0" cy="0" r="10.5" fill="#FF9284"/>
+      </g>
+
+      <!-- Slender neck -->
+      <rect x="-17" y="96" width="34" height="36" rx="12" fill="#EDB58C"/>
+
+      <!-- Smaller lower tucked ears -->
+      <ellipse cx="-106" cy="34" rx="17" ry="22" fill="url(#skin)"/>
+      <ellipse cx="-104" cy="35" rx="8" ry="11" fill="#EC8676" opacity="0.28"/>
+      <ellipse cx="106" cy="34" rx="17" ry="22" fill="url(#skin)"/>
+      <ellipse cx="104" cy="35" rx="8" ry="11" fill="#EC8676" opacity="0.28"/>
+
+      <!-- Chubby-cheeked ACNH villager head -->
+      <path d="M 0 -106 C 68 -106, 108 -64, 110 4 C 112 64, 78 104, 0 104 C -78 104, -112 64, -110 4 C -108 -64, -68 -106, 0 -106 Z" fill="url(#skin)"/>
+
+      <!-- Feathered peach-pink blush -->
+      <ellipse cx="-66" cy="52" rx="33" ry="20" fill="url(#blush)"/>
+      <ellipse cx="66" cy="52" rx="33" ry="20" fill="url(#blush)"/>
+
+      <!-- Open-bottom expressive ocean-blue eyes -->
+      <g transform="translate(-48 20)">
+        <path d="M -24 5 C -24 -27, 24 -27, 24 5 Q 24 23, 0 23 Q -24 23, -24 5 Z" fill="#FFFFFF"/>
+        <g clip-path="url(#eyeClipL)">
+          <ellipse cx="4" cy="1" rx="16.5" ry="21" fill="url(#irisBlue)"/>
+          <ellipse cx="4" cy="1" rx="7" ry="10" fill="#140E12" opacity="0.54"/>
+          <ellipse cx="4" cy="13" rx="10" ry="5" fill="#FFFFFF" opacity="0.32"/>
+        </g>
+        <circle cx="-1" cy="-8" r="6.5" fill="#FFFFFF"/>
+        <path d="M -24 4 C -24 -27, 24 -27, 24 4" fill="none" stroke="#543626" stroke-width="6.8" stroke-linecap="round"/>
+        <path d="M -21 -10 Q -28 -15, -31 -21" fill="none" stroke="#543626" stroke-width="5.8" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(48 20)">
+        <path d="M -24 5 C -24 -27, 24 -27, 24 5 Q 24 23, 0 23 Q -24 23, -24 5 Z" fill="#FFFFFF"/>
+        <g clip-path="url(#eyeClipR)">
+          <ellipse cx="-4" cy="1" rx="16.5" ry="21" fill="url(#irisBlue)"/>
+          <ellipse cx="-4" cy="1" rx="7" ry="10" fill="#140E12" opacity="0.54"/>
+          <ellipse cx="-4" cy="13" rx="10" ry="5" fill="#FFFFFF" opacity="0.32"/>
+        </g>
+        <circle cx="-9" cy="-8" r="6.5" fill="#FFFFFF"/>
+        <path d="M -24 4 C -24 -27, 24 -27, 24 4" fill="none" stroke="#543626" stroke-width="6.8" stroke-linecap="round"/>
+        <path d="M 21 -10 Q 28 -15, 31 -21" fill="none" stroke="#543626" stroke-width="5.8" stroke-linecap="round"/>
+      </g>
+
+      <!-- Dainty soft-salmon nose + sweet smile -->
+      <ellipse cx="0" cy="44" rx="10.5" ry="6.5" fill="#E98B68"/>
+      <ellipse cx="-3" cy="41.5" rx="3.8" ry="1.8" fill="#FFFFFF" opacity="0.45"/>
+      <path d="M -22 64 Q 0 84, 22 64" fill="none" stroke="#5A3928" stroke-width="6.2" stroke-linecap="round"/>
+
+      <!-- Forehead shadow cast by smooth bangs -->
+      <ellipse cx="0" cy="-16" rx="94" ry="22" fill="#B06C48" opacity="0.13"/>
+
+      <!-- Smooth ACNH bangs with 3 delicate tapered hairline partings -->
+      <path d="M -112 -4 C -116 -102, -64 -128, 0 -128 C 64 -128, 116 -102, 112 -4 Q 90 -28, 68 -22 L 62 -50 L 55 -22 Q 30 -20, 7 -22 L 0 -55 L -7 -22 Q -30 -20, -55 -22 L -62 -50 L -68 -22 Q -90 -28, -112 -4 Z" fill="url(#hair)" stroke="#9C6E19" stroke-width="2.5" stroke-opacity="0.32" stroke-linejoin="round"/>
+      <!-- Cheek-framing side locks -->
+      <path d="M -92 -48 C -118 -38, -122 36, -104 68 Q -88 42, -88 -26 Z" fill="url(#hair)"/>
+      <path d="M 92 -48 C 118 -38, 122 36, 104 68 Q 88 42, 88 -26 Z" fill="url(#hair)"/>
+      <!-- Silky crown halo shine -->
+      <ellipse cx="-8" cy="-84" rx="58" ry="15" transform="rotate(-4 -8 -84)" fill="#FFF9E0" opacity="0.36"/>
+      <path d="M -56 -72 A 76 58 0 0 1 -6 -84" fill="none" stroke="#FFF9E0" stroke-width="8" stroke-linecap="round" opacity="0.42"/>
+      <path d="M 16 -84 A 76 58 0 0 1 56 -70" fill="none" stroke="#FFF9E0" stroke-width="8" stroke-linecap="round" opacity="0.36"/>
+
+      <!-- Lush layered flower crown -->
+      <g transform="translate(0 -116)">
+        <path d="M -78 12 Q 0 -16, 78 12" fill="none" stroke="#4B9B4E" stroke-width="15" stroke-linecap="round"/>
+        <ellipse cx="-68" cy="2" rx="10" ry="20" transform="rotate(-36 -68 2)" fill="#6CC26D"/>
+        <ellipse cx="68" cy="2" rx="10" ry="20" transform="rotate(36 68 2)" fill="#6CC26D"/>
+        <g transform="translate(-44 -4)">
+          <circle cx="0" cy="-14" r="10" fill="#FF6466"/><circle cx="13" cy="-5" r="10" fill="#FF6466"/>
+          <circle cx="8" cy="11" r="10" fill="#FF6466"/><circle cx="-8" cy="11" r="10" fill="#FF6466"/>
+          <circle cx="-13" cy="-5" r="10" fill="#FF6466"/><circle r="9" fill="#FFE066"/>
+          <circle r="4" fill="#5A331C" opacity="0.5"/>
+        </g>
+        <g transform="translate(0 -14)">
+          <circle cx="0" cy="-13" r="9.5" fill="#FFFDF7"/><circle cx="12" cy="-4" r="9.5" fill="#FFFDF7"/>
+          <circle cx="8" cy="10" r="9.5" fill="#FFFDF7"/><circle cx="-8" cy="10" r="9.5" fill="#FFFDF7"/>
+          <circle cx="-12" cy="-4" r="9.5" fill="#FFFDF7"/><circle r="8.5" fill="#FFAD42"/>
+          <circle r="3.6" fill="#5A331C" opacity="0.5"/>
+        </g>
+        <g transform="translate(44 -4)">
+          <circle cx="0" cy="-14" r="10" fill="#FFAA4C"/><circle cx="13" cy="-5" r="10" fill="#FFAA4C"/>
+          <circle cx="8" cy="11" r="10" fill="#FFAA4C"/><circle cx="-8" cy="11" r="10" fill="#FFAA4C"/>
+          <circle cx="-13" cy="-5" r="10" fill="#FFAA4C"/><circle r="9" fill="#6A4024"/>
+        </g>
       </g>
     </g>
-    <!-- Rosy cheeks -->
-    <ellipse cx="-68" cy="40" rx="22" ry="12" fill="#FF9282" opacity="0.58"/>
-    <ellipse cx="68" cy="40" rx="22" ry="12" fill="#FF9282" opacity="0.58"/>
-    <!-- Big Animal Crossing eyes -->
-    <g transform="translate(-44 12)">
-      <ellipse cx="0" cy="0" rx="22" ry="27" fill="#FFFFFF" stroke="#5A3924" stroke-width="4"/>
-      <ellipse cx="3" cy="2" rx="14" ry="19" fill="#3B5BA9"/>
-      <ellipse cx="4" cy="4" rx="7" ry="10" fill="#1F2D54"/>
-      <circle cx="-5" cy="-9" r="6" fill="#FFFFFF"/>
-    </g>
-    <g transform="translate(44 12)">
-      <ellipse cx="0" cy="0" rx="22" ry="27" fill="#FFFFFF" stroke="#5A3924" stroke-width="4"/>
-      <ellipse cx="-3" cy="2" rx="14" ry="19" fill="#3B5BA9"/>
-      <ellipse cx="-4" cy="4" rx="7" ry="10" fill="#1F2D54"/>
-      <circle cx="-6" cy="-9" r="6" fill="#FFFFFF"/>
-    </g>
-    <!-- Cute dot nose -->
-    <ellipse cx="0" cy="34" rx="11" ry="8" fill="#E87C52"/>
-    <ellipse cx="-3" cy="31" rx="4" ry="2.2" fill="#FFD1B8" opacity="0.8"/>
-    <!-- Sweet smile -->
-    <path d="M -26 52 Q 0 74 26 52" fill="none" stroke="#5A3924" stroke-width="6" stroke-linecap="round"/>
   </g>
-
-  <!-- Bottom ribbon badge -->
-  <rect x="86" y="424" width="340" height="62" rx="31" fill="#FFF8EC" stroke="#C98A3A" stroke-width="6"/>
-  <text x="256" y="466" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="#4A2F1D">런앤솔브</text>
 </svg>
