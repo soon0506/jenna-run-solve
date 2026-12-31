@@ -189,6 +189,10 @@ for (const p of ['quiz_box_gold', 'quiz_box_bluff', 'coin_star', 'gift_box', 'ca
   const sp = path.join(ROOT, 'assets/sprites', `prop_${p}.webp`);
   assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing prop sprite: ${sp}`);
 }
+for (const a of ['flower_crown', 'gold_crown', 'bunny_ears', 'cat_ears', 'headband_ribbon', 'angel_wings', 'butterfly_wings', 'backpack_blue', 'detective_hat']) {
+  const sp = path.join(ROOT, 'assets/sprites', `acc_${a}.webp`);
+  assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing accessory sprite: ${sp}`);
+}
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
 assert.equal(manifest.start_url, './');
