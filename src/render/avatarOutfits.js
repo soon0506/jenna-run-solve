@@ -7,11 +7,11 @@
 //         Celebrate raise: side * -2.25 (Canvas +angle is CW, so left=-1 gets +2.25 = UP-LEFT, right=+1 gets -2.25 = UP-RIGHT!)
 //   Legs & Shoes: y = +88..+128 (h=40), slender calves (w=10, ±10.5), glossy rounded shoes (rx=9.5, ry=5.5)
 
-const SKIN_LIGHT = '#FFEDE0';
-const SKIN = '#FFE0C4';
-const SKIN_SHADE = '#EDB58C';
-const SKIN_RIM = 'rgba(186, 120, 82, 0.30)';
-const SOFT_INK = 'rgba(92, 58, 38, 0.30)';
+const SKIN_LIGHT = '#FFF6EB';
+const SKIN = '#FFE1C4';
+const SKIN_SHADE = '#EEA97E';
+const SKIN_RIM = 'rgba(155, 92, 48, 0.28)';
+const SOFT_INK = 'rgba(128, 78, 46, 0.28)';
 
 const imgCache = new Map();
 export function getCachedImage(dataUrl) {
@@ -38,26 +38,42 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawLayeredFlower(ctx, x, y, petalColor, coreColor, r = 8.4) {
+function drawLayeredFlower(ctx, x, y, petalTip, petalBase, coreColor, r = 8.4) {
   ctx.save();
   ctx.translate(x, y);
+  // Subtle cast shadow under flower
+  ctx.fillStyle = 'rgba(72, 48, 22, 0.18)';
+  ctx.beginPath();
+  ctx.ellipse(0, 1.8, r * 0.92, r * 0.85, 0, 0, Math.PI * 2);
+  ctx.fill();
   for (let i = 0; i < 6; i++) {
     ctx.save();
     ctx.rotate((Math.PI * 2 * i) / 6);
-    ctx.fillStyle = petalColor;
+    const pg = ctx.createLinearGradient(0, -r * 1.1, 0, 0);
+    pg.addColorStop(0, petalTip);
+    pg.addColorStop(1, petalBase);
+    ctx.fillStyle = pg;
     ctx.beginPath();
-    ctx.ellipse(0, -r * 0.56, r * 0.44, r * 0.56, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -r * 0.56, r * 0.46, r * 0.58, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
-  ctx.fillStyle = coreColor;
+  const cg = ctx.createRadialGradient(-r * 0.12, -r * 0.12, 0.5, 0, 0, r * 0.42);
+  cg.addColorStop(0, '#FFFCE0');
+  cg.addColorStop(0.55, coreColor);
+  cg.addColorStop(1, '#8C5418');
+  ctx.fillStyle = cg;
   ctx.beginPath();
-  ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 0.4, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(72, 42, 24, 0.52)';
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
-  ctx.fill();
+  // Dimensional dotted stamen core
+  ctx.fillStyle = 'rgba(72, 42, 24, 0.58)';
+  for (let i = 0; i < 5; i++) {
+    const a = (Math.PI * 2 * i) / 5;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18, r * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -66,26 +82,32 @@ export function drawAccessoryFront(ctx, acc) {
   const id = acc.id || '';
   ctx.save();
   if (acc.style === 'flower_crown') {
-    ctx.strokeStyle = '#4B9B4E';
-    ctx.lineWidth = 6;
+    const vg = ctx.createLinearGradient(0, -48, 0, -35);
+    vg.addColorStop(0, '#62B85B');
+    vg.addColorStop(1, '#3D823A');
+    ctx.strokeStyle = vg;
+    ctx.lineWidth = 6.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-29, -37);
-    ctx.quadraticCurveTo(0, -47, 29, -37);
+    ctx.moveTo(-30, -37);
+    ctx.quadraticCurveTo(0, -47, 30, -37);
     ctx.stroke();
-    ctx.fillStyle = '#6CC26D';
-    for (const [lx, ly, rot] of [[-26, -39, -0.6], [-9, -45, -0.25], [9, -45, 0.25], [26, -39, 0.6]]) {
+    for (const [lx, ly, rot] of [[-28, -39, -0.68], [-11, -46, -0.25], [11, -46, 0.25], [28, -39, 0.68]]) {
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(rot);
+      const lg = ctx.createLinearGradient(0, -9, 0, 2);
+      lg.addColorStop(0, '#96E27A');
+      lg.addColorStop(1, '#4C9E4C');
+      ctx.fillStyle = lg;
       ctx.beginPath();
-      ctx.ellipse(0, -4, 3.8, 7.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -4, 4.2, 8.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
-    drawLayeredFlower(ctx, -17, -42, '#FF6466', '#FFE066', 9.0);
-    drawLayeredFlower(ctx, 0, -46, '#FFFDF7', '#FFAD42', 8.4);
-    drawLayeredFlower(ctx, 17, -42, '#FFAA4C', '#6A4024', 9.0);
+    drawLayeredFlower(ctx, -18, -42, '#FF8882', '#E04648', '#FFE066', 9.2);
+    drawLayeredFlower(ctx, 0, -46.5, '#FFFFFF', '#ECE4D2', '#FFAD42', 8.8);
+    drawLayeredFlower(ctx, 18, -42, '#FFD27A', '#E8802E', '#754422', 9.2);
   } else if (acc.style === 'halo') {
     ctx.save();
     ctx.shadowColor = '#FFE67A';
@@ -548,15 +570,30 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       ctx.closePath();
       ctx.fill();
 
-      // Delicate vertical skirt pleat shadows
-      ctx.strokeStyle = 'rgba(196, 174, 126, 0.34)';
-      ctx.lineWidth = 1.4;
-      for (const px of [-14, -5, 5, 14]) {
+      // Sculpted soft cream skirt pleat highlights & honey-beige valleys
+      for (const px of [-15, -5.5, 5.5, 15]) {
+        ctx.strokeStyle = 'rgba(202, 174, 122, 0.36)';
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(px * 0.65, 63);
+        ctx.moveTo(px * 0.65, 62);
         ctx.quadraticCurveTo(px * 0.9, 76, px * 1.15, 88);
         ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(px * 0.65 - 2.0, 62);
+        ctx.quadraticCurveTo(px * 0.9 - 2.0, 76, px * 1.15 - 2.0, 88);
+        ctx.stroke();
       }
+
+      // Soft warm cast shadow right beneath the crimson bolero onto the cream apron!
+      const boleroSh = ctx.createLinearGradient(0, 52, 0, 64);
+      boleroSh.addColorStop(0, 'rgba(130, 52, 34, 0.22)');
+      boleroSh.addColorStop(1, 'rgba(130, 52, 34, 0)');
+      ctx.fillStyle = boleroSh;
+      ctx.beginPath();
+      ctx.ellipse(0, 58, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       // Coral-pink hem ribbon trim right above the scallop ruffle
       ctx.strokeStyle = '#F2746B';
@@ -612,20 +649,24 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
         ctx.fill();
       }
 
-      // Plush 3D red chest bow with hanging ribbon tails!
-      ctx.fillStyle = '#D62C20';
+      // Plush 3D red chest bow with warm highlight & hanging ribbon tails!
+      ctx.fillStyle = '#BA2419';
       ctx.beginPath();
-      ctx.moveTo(-2, 46); ctx.quadraticCurveTo(-8, 52, -7.5, 58); ctx.quadraticCurveTo(-3, 56, -1.5, 48);
-      ctx.moveTo(2, 46); ctx.quadraticCurveTo(8, 52, 7.5, 58); ctx.quadraticCurveTo(3, 56, 1.5, 48);
+      ctx.moveTo(-2, 46); ctx.quadraticCurveTo(-8.5, 52, -7.8, 59); ctx.quadraticCurveTo(-3, 56.5, -1.5, 48);
+      ctx.moveTo(2, 46); ctx.quadraticCurveTo(8.5, 52, 7.8, 59); ctx.quadraticCurveTo(3, 56.5, 1.5, 48);
       ctx.fill();
-      ctx.fillStyle = '#F25042';
+      const bowG = ctx.createRadialGradient(-2, 43.5, 1, 0, 46, 11);
+      bowG.addColorStop(0, '#FF8070');
+      bowG.addColorStop(0.55, '#EE4B3E');
+      bowG.addColorStop(1, '#BF261B');
+      ctx.fillStyle = bowG;
       ctx.beginPath();
-      ctx.ellipse(-7.5, 45.5, 7.2, 4.5, 0.25, 0, Math.PI * 2);
-      ctx.ellipse(7.5, 45.5, 7.2, 4.5, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(-7.5, 45.5, 7.4, 4.7, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(7.5, 45.5, 7.4, 4.7, -0.25, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FF9184';
+      ctx.fillStyle = '#FF9C90';
       ctx.beginPath();
-      ctx.arc(0, 45.5, 3.4, 0, Math.PI * 2);
+      ctx.arc(0, 45.5, 3.6, 0, Math.PI * 2);
       ctx.fill();
     } else {
       // Back cream sash bow!
@@ -826,13 +867,18 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       ctx.fillRect(-30, 60, 60, 6.5);
     }
 
-    // Soft rounded clay fabric lighting
+    // Soft rounded clay fabric lighting + subtle warm bottom hem bounce
     const shadeG = ctx.createLinearGradient(-widthBottom, 0, widthBottom, 0);
-    shadeG.addColorStop(0, 'rgba(255,255,255,0.22)');
-    shadeG.addColorStop(0.55, 'rgba(255,255,255,0)');
-    shadeG.addColorStop(1, 'rgba(60, 42, 30, 0.14)');
+    shadeG.addColorStop(0, 'rgba(255,252,240,0.28)');
+    shadeG.addColorStop(0.5, 'rgba(255,255,255,0)');
+    shadeG.addColorStop(1, 'rgba(84, 48, 28, 0.16)');
     ctx.fillStyle = shadeG;
     ctx.fillRect(-38, 36, 76, 68);
+    const hemG = ctx.createLinearGradient(0, bottomY - 14, 0, bottomY + 4);
+    hemG.addColorStop(0, 'rgba(255,244,216,0)');
+    hemG.addColorStop(1, 'rgba(84, 48, 28, 0.12)');
+    ctx.fillStyle = hemG;
+    ctx.fillRect(-38, bottomY - 14, 76, 20);
     ctx.restore();
 
     if (!isRear && (outfit.style.startsWith('tee_') || outfit.style.startsWith('sweater_') || outfit.style === 'plaid_tee' || outfit.style === 'custom_tee')) {
@@ -872,14 +918,25 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
     ctx.rotate(baseAngle);
 
     if (isShortSleeve) {
-      // Soft puffy short sleeve (especially adorable on red_dress!)
+      // Soft puffy short sleeve with 3D sunlit top & gathered cuff shadow!
       const sleeveCol = outfit.style === 'red_dress' ? outfit.secondary : outfit.primary;
-      ctx.fillStyle = sleeveCol;
+      const slG = ctx.createRadialGradient(-2, 1, 1, 0, 5, 10);
+      slG.addColorStop(0, outfit.style === 'red_dress' ? '#FF7568' : '#FFFFFF');
+      slG.addColorStop(0.38, sleeveCol);
+      slG.addColorStop(1, outfit.style === 'red_dress' ? '#B82319' : sleeveCol);
+      ctx.fillStyle = slG;
       ctx.strokeStyle = SOFT_INK;
-      ctx.lineWidth = 1.0;
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
-      ctx.ellipse(0, 4.5, outfit.style === 'red_dress' ? 8.2 : 7.0, 8.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 4.5, outfit.style === 'red_dress' ? 8.4 : 7.2, 8.8, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+      // Subtle gathered cuff rim
+      ctx.strokeStyle = 'rgba(110, 40, 28, 0.22)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-5.8, 10.2);
+      ctx.quadraticCurveTo(0, 12.2, 5.8, 10.2);
       ctx.stroke();
 
       // Slender warm forearm extending neatly to hip/hem (36px total!)
@@ -888,7 +945,7 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       fa.addColorStop(1, SKIN_SHADE);
       ctx.fillStyle = fa;
       ctx.strokeStyle = SKIN_RIM;
-      ctx.lineWidth = 1.0;
+      ctx.lineWidth = 0.9;
       drawRoundedRect(ctx, -4.8, 9, 9.6, 22, 4.8);
       ctx.fill();
       ctx.stroke();
@@ -915,14 +972,14 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
       }
     }
 
-    // Plush spherical ACNH villager hand (r=7.0) with warm rosy glow!
-    const hg = ctx.createRadialGradient(-1.8, 30.2, 1.2, 0, 32.5, 8.2);
-    hg.addColorStop(0, '#FFF2E6');
-    hg.addColorStop(0.58, SKIN);
-    hg.addColorStop(1, '#F2AF88');
+    // Plush spherical ACNH villager hand (r=7.0) with warm rosy clay glow!
+    const hg = ctx.createRadialGradient(-2.0, 29.8, 1.0, 0, 32.8, 8.6);
+    hg.addColorStop(0, '#FFF8EE');
+    hg.addColorStop(0.52, SKIN);
+    hg.addColorStop(1, '#F09D78');
     ctx.fillStyle = hg;
     ctx.strokeStyle = SKIN_RIM;
-    ctx.lineWidth = 0.9;
+    ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.arc(0, 32.8, 7.0, 0, Math.PI * 2);
     ctx.fill();

@@ -80,24 +80,49 @@ export function installDialogLightDismissFallback() {
 
 export function renderGiftSvg(size = 76) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 88 88" aria-hidden="true">
-    <rect x="14" y="34" width="60" height="44" rx="8" fill="#FFD447" stroke="#A86D06" stroke-width="3.5"/>
-    <rect x="10" y="24" width="68" height="16" rx="6" fill="#FFE380" stroke="#A86D06" stroke-width="3.5"/>
-    <rect x="38" y="24" width="12" height="54" fill="#EE5E50" stroke="#9C261B" stroke-width="2"/>
-    <ellipse cx="32" cy="18" rx="12" ry="8" transform="rotate(-24 32 18)" fill="#EE5E50" stroke="#9C261B" stroke-width="2.5"/>
-    <ellipse cx="56" cy="18" rx="12" ry="8" transform="rotate(24 56 18)" fill="#EE5E50" stroke="#9C261B" stroke-width="2.5"/>
-    <circle cx="44" cy="21" r="5.5" fill="#FF9E92" stroke="#9C261B" stroke-width="2"/>
-    <path d="M18 14 L20 20 L26 22 L20 24 L18 30 L16 24 L10 22 L16 20 Z" fill="#FFF7C4"/>
+    <defs>
+      <linearGradient id="gBox" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFF5A8"/>
+        <stop offset="50%" stop-color="#FFD84D"/>
+        <stop offset="100%" stop-color="#E59819"/>
+      </linearGradient>
+      <linearGradient id="gLid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFF9C4"/>
+        <stop offset="100%" stop-color="#FFD447"/>
+      </linearGradient>
+      <linearGradient id="gRib" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FF7868"/>
+        <stop offset="100%" stop-color="#CC3428"/>
+      </linearGradient>
+    </defs>
+    <rect x="14" y="34" width="60" height="44" rx="12" fill="url(#gBox)" stroke="#B8730B" stroke-width="2.5"/>
+    <rect x="10" y="24" width="68" height="16" rx="8" fill="url(#gLid)" stroke="#B8730B" stroke-width="2.5"/>
+    <rect x="38" y="24" width="12" height="54" fill="url(#gRib)"/>
+    <ellipse cx="32" cy="18" rx="12" ry="8" transform="rotate(-22 32 18)" fill="url(#gRib)"/>
+    <ellipse cx="56" cy="18" rx="12" ry="8" transform="rotate(22 56 18)" fill="url(#gRib)"/>
+    <circle cx="44" cy="21" r="5.5" fill="#FF9E92"/>
+    <path d="M18 12 L20 18 L26 20 L20 22 L18 28 L16 22 L10 20 L16 18 Z" fill="#FFFCE0"/>
+    <circle cx="70" cy="15" r="3.2" fill="#8CE8FF"/>
   </svg>`;
 }
 
 export function renderBoxSvg(size = 64, bluff = false) {
-  const fill = bluff ? '#FFE1E6' : '#FFD447';
-  const stroke = bluff ? '#A83246' : '#A66C00';
-  const rib = bluff ? '#EE5E78' : '#FF8247';
+  const c0 = bluff ? '#FFD4DC' : '#FFF5A8';
+  const c1 = bluff ? '#FF94AA' : '#FFD84D';
+  const c2 = bluff ? '#DC5272' : '#E59819';
+  const rim = bluff ? '#A8324C' : '#B8730B';
+  const txt = bluff ? '#7D1932' : '#7A3E04';
   return `<svg width="${size}" height="${size}" viewBox="0 0 72 72" aria-hidden="true">
-    <rect x="10" y="10" width="52" height="52" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="4"/>
-    <rect x="30" y="10" width="12" height="52" fill="${rib}"/>
-    <rect x="10" y="30" width="52" height="12" fill="${rib}"/>
-    <text x="36" y="45" text-anchor="middle" font-family="Jua, sans-serif" font-size="34" fill="#3C2A1E">?</text>
+    <defs>
+      <linearGradient id="qb_${bluff ? 'b' : 'g'}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c0}"/>
+        <stop offset="48%" stop-color="${c1}"/>
+        <stop offset="100%" stop-color="${c2}"/>
+      </linearGradient>
+    </defs>
+    <rect x="8" y="8" width="56" height="56" rx="16" fill="url(#qb_${bluff ? 'b' : 'g'})" stroke="${rim}" stroke-width="3"/>
+    <rect x="14" y="13" width="44" height="14" rx="7" fill="#FFFFFF" opacity="0.46"/>
+    <rect x="15" y="15" width="42" height="42" rx="11" fill="none" stroke="#FFFCE0" stroke-width="2" opacity="0.65"/>
+    <text x="36" y="47" text-anchor="middle" font-family="system-ui, Jua, sans-serif" font-weight="900" font-size="36" fill="${txt}">?</text>
   </svg>`;
 }

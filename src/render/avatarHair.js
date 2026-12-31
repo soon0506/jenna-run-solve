@@ -284,19 +284,31 @@ export function drawWigBack(ctx, wig, hairColorId, bobY = 0, isRearView = false)
     ctx.fill();
     ctx.stroke();
   } else if (s === 'bob') {
-    // Soft plush A-line ACNH bob (Ref 1 golden bob girl!)
+    // Plush curled-inward 3D clay A-line bob wrapping warmly around cheeks (matches icon-512.png!)
     ctx.beginPath();
     ctx.moveTo(-40, -14);
     ctx.bezierCurveTo(-38, -42, -22, -48, 0, -48);
     ctx.bezierCurveTo(22, -48, 38, -42, 40, -14);
-    ctx.bezierCurveTo(47, 8, 51, 24, 44, 32);
-    ctx.quadraticCurveTo(34, 37, 22, 34);
-    ctx.lineTo(-22, 34);
-    ctx.quadraticCurveTo(-34, 37, -44, 32);
-    ctx.bezierCurveTo(-51, 24, -47, 8, -40, -14);
+    ctx.bezierCurveTo(48, 6, 51, 25, 42, 34);
+    ctx.quadraticCurveTo(32, 39, 20, 33);
+    ctx.lineTo(-20, 33);
+    ctx.quadraticCurveTo(-32, 39, -42, 34);
+    ctx.bezierCurveTo(-51, 25, -48, 6, -40, -14);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Soft sculpted 3D hair-strand highlight ribbons on bob sides
+    ctx.save();
+    ctx.strokeStyle = hc?.shine ? `${hc.shine}55` : 'rgba(255, 248, 220, 0.35)';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * 36, -6);
+      ctx.quadraticCurveTo(sx * 44, 14, sx * 38, 28);
+      ctx.stroke();
+    }
+    ctx.restore();
   } else if (s === 'curly' || s === 'afro') {
     const isAfro = s === 'afro';
     const r = isAfro ? 19 : 13.5;
@@ -350,26 +362,34 @@ function drawSoftOverlappingBangs(ctx, hc, isBob = false) {
   ctx.fill();
   ctx.stroke();
 
-  // Soft translucent parting groove hints (gives silky layered depth like Ref 1!)
+  // Sculpted 3D inner hair-strand highlight ribbons & soft shadow grooves (plush clay depth!)
   ctx.save();
-  ctx.strokeStyle = hc?.shade ? `${hc.shade}34` : 'rgba(84, 52, 32, 0.20)';
-  ctx.lineWidth = 1.1;
   ctx.lineCap = 'round';
+  ctx.strokeStyle = hc?.shade ? `${hc.shade}3B` : 'rgba(84, 52, 32, 0.22)';
+  ctx.lineWidth = 1.3;
   for (const px of [-22.5, 0, 22.5]) {
     ctx.beginPath();
-    ctx.moveTo(px * 0.92, -33);
-    ctx.quadraticCurveTo(px * 0.98, -24, px, -18);
+    ctx.moveTo(px * 0.88, -36);
+    ctx.quadraticCurveTo(px * 0.96, -25, px, -17.5);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = hc?.shine ? `${hc.shine}52` : 'rgba(255, 248, 214, 0.34)';
+  ctx.lineWidth = 2.8;
+  for (const hx of [-12, 11]) {
+    ctx.beginPath();
+    ctx.moveTo(hx * 0.8, -40);
+    ctx.quadraticCurveTo(hx * 1.1, -26, hx * 1.02, -13);
     ctx.stroke();
   }
   ctx.restore();
 
-  // Cheek-framing curved side locks that make the face look extra warm & plush!
+  // Cheek-framing curved side locks with warm curled ends wrapping around cheeks!
   for (const sx of [-1, 1]) {
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.moveTo(sx * 33, -18);
-    ctx.bezierCurveTo(sx * 43, -14, sx * (isBob ? 44 : 42), isBob ? 14 : 6, sx * (isBob ? 37 : 36), isBob ? 24 : 11);
-    ctx.quadraticCurveTo(sx * 31, isBob ? 14 : 4, sx * 31, -10);
+    ctx.moveTo(sx * 32, -18);
+    ctx.bezierCurveTo(sx * 43, -14, sx * (isBob ? 45 : 42), isBob ? 14 : 6, sx * (isBob ? 36 : 35), isBob ? 26 : 12);
+    ctx.quadraticCurveTo(sx * 30, isBob ? 14 : 4, sx * 30, -10);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -397,11 +417,15 @@ export function drawWigFront(ctx, wig, hairColorId) {
 
   ctx.save();
 
-  // Soft curved forehead shadow directly under bangs (gives instant 3D depth!)
+  // Deepened curved forehead cast shadow following bangs curve (instant 3D depth!)
   ctx.save();
-  ctx.fillStyle = 'rgba(176, 108, 72, 0.13)';
+  const fg = ctx.createLinearGradient(0, -16, 0, 2);
+  fg.addColorStop(0, 'rgba(155, 88, 52, 0.24)');
+  fg.addColorStop(0.65, 'rgba(176, 108, 72, 0.10)');
+  fg.addColorStop(1, 'rgba(176, 108, 72, 0)');
+  ctx.fillStyle = fg;
   ctx.beginPath();
-  ctx.ellipse(0, -6.5, 34, 8.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -6.5, 36, 10.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 

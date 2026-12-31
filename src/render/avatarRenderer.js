@@ -19,12 +19,13 @@ import {
   getCachedImage
 } from './avatarOutfits.js';
 
-const SKIN_HIGHLIGHT = '#FFF2E6';
-const SKIN = '#FFE0C4';
-const SKIN_SHADE = '#EDB58C';
-const SKIN_RIM = 'rgba(196, 134, 96, 0.30)';
-const LASH_INK = '#543626';
-const MOUTH_INK = '#5A3928';
+const SKIN_HIGHLIGHT = '#FFF6EB';
+const SKIN = '#FFE1C4';
+const SKIN_SHADE = '#EEA97E';
+const SKIN_BOUNCE = 'rgba(255, 224, 188, 0.28)';
+const SKIN_RIM = 'rgba(155, 92, 48, 0.28)';
+const LASH_INK = '#4B2E1E';
+const MOUTH_INK = '#5A3624';
 
 function getEyeColor(eyeId) {
   return EYE_COLORS.find((e) => e.id === eyeId) || EYE_COLORS[0];
@@ -118,8 +119,19 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   traceEyeShape();
   ctx.clip();
 
+  // Subtle soft eyelid ambient shadow across top 26% of sclera (matches icon-512.png depth!)
+  const scleraShade = ctx.createLinearGradient(0, hTop, 0, hTop + 9);
+  scleraShade.addColorStop(0, 'rgba(148, 126, 118, 0.28)');
+  scleraShade.addColorStop(1, 'rgba(148, 126, 118, 0)');
+  ctx.fillStyle = scleraShade;
+  ctx.fillRect(-w - 2, hTop - 1, w * 2 + 4, 10);
+
   if (eyeStyle === 'heart') {
-    ctx.fillStyle = '#F05B7E';
+    const hg = ctx.createRadialGradient(-1, 0, 1, 0, 1, 8);
+    hg.addColorStop(0, '#FF9AB8');
+    hg.addColorStop(0.65, '#F05B7E');
+    hg.addColorStop(1, '#B82E52');
+    ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.moveTo(0, 6.5);
     ctx.bezierCurveTo(-7, 2, -7, -5.2, -2.3, -5.2);
@@ -128,37 +140,47 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
     ctx.bezierCurveTo(7, -5.2, 7, 2, 0, 6.5);
     ctx.fill();
   } else {
-    // Richly shaded iris filling ~75% of eye height, touching upper arch & shifted slightly inward!
+    // Rich 3-stop jewel iris (deep upper ring -> vivid midtone -> luminous lower-center glow!)
     const irisX = side * -1.4;
-    const irisGrad = ctx.createLinearGradient(0, -7, 0, 8.5);
+    const irisGrad = ctx.createLinearGradient(0, -7.5, 0, 8.6);
     if (eyeStyle === 'cyber_glow') {
-      irisGrad.addColorStop(0, '#3D2E9E');
-      irisGrad.addColorStop(0.55, '#5EE8FF');
-      irisGrad.addColorStop(1, '#B394F0');
+      irisGrad.addColorStop(0, '#2C2278');
+      irisGrad.addColorStop(0.5, '#4EDEFF');
+      irisGrad.addColorStop(1, '#C5A8FF');
     } else if (eyeStyle === 'flower_eye') {
-      irisGrad.addColorStop(0, '#B54B7A');
-      irisGrad.addColorStop(0.6, '#FF8CB0');
-      irisGrad.addColorStop(1, '#FFD4E2');
+      irisGrad.addColorStop(0, '#993866');
+      irisGrad.addColorStop(0.55, '#FF80AC');
+      irisGrad.addColorStop(1, '#FFE0EC');
     } else {
       irisGrad.addColorStop(0, eyeColor.dark);
-      irisGrad.addColorStop(0.58, eyeColor.color);
-      irisGrad.addColorStop(1, eyeColor.color);
+      irisGrad.addColorStop(0.45, eyeColor.color);
+      irisGrad.addColorStop(0.85, eyeColor.color);
+      irisGrad.addColorStop(1, '#85C4FF');
     }
     ctx.fillStyle = irisGrad;
     ctx.beginPath();
-    ctx.ellipse(irisX, 0.2, 6.0, 7.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisX, 0.3, 6.2, 7.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft deep upper iris ring shadow
+    const ringShade = ctx.createLinearGradient(0, -7.5, 0, -1);
+    ringShade.addColorStop(0, 'rgba(18, 12, 24, 0.42)');
+    ringShade.addColorStop(1, 'rgba(18, 12, 24, 0)');
+    ctx.fillStyle = ringShade;
+    ctx.beginPath();
+    ctx.ellipse(irisX, -1.5, 6.2, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Soft pupil core
-    ctx.fillStyle = 'rgba(20, 14, 18, 0.56)';
+    ctx.fillStyle = 'rgba(18, 14, 22, 0.72)';
     ctx.beginPath();
-    ctx.ellipse(irisX, 0.2, 2.5, 3.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisX, 0.2, 2.7, 3.8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Luminous lower iris bounce
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+    // Bright luminous jewel lower crescent bounce
+    ctx.fillStyle = eyeStyle === 'cyber_glow' ? 'rgba(255,255,255,0.48)' : 'rgba(195, 236, 255, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(irisX, 4.6, 3.8, 1.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisX, 4.9, 4.2, 2.0, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -168,26 +190,24 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   }
   ctx.restore();
 
-  // Glossy specular catchlights
+  // Two crisp pearl catchlights on every expressive eye (matches icon-512.png!)
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.arc(side * -1.4 - 1.8, -3.0, 2.3, 0, Math.PI * 2);
+  ctx.arc(side * -1.4 - 2.0, -3.1, 2.5, 0, Math.PI * 2);
   ctx.fill();
-  if (eyeStyle === 'sparkle' || eyeStyle === 'star_idol' || eyeStyle === 'puppy_eyes' || eyeStyle === 'cyber_glow') {
+  ctx.beginPath();
+  ctx.arc(side * -1.4 + 2.3, 3.4, 1.35, 0, Math.PI * 2);
+  ctx.fill();
+  if (eyeStyle === 'star_idol' || eyeStyle === 'flower_eye') {
+    ctx.fillStyle = '#FFE875';
     ctx.beginPath();
-    ctx.arc(side * -1.4 + 2.2, 3.2, 1.4, 0, Math.PI * 2);
+    ctx.arc(side * -1.4, 0.4, 2.0, 0, Math.PI * 2);
     ctx.fill();
-    if (eyeStyle === 'star_idol' || eyeStyle === 'flower_eye') {
-      ctx.fillStyle = '#FFE875';
-      ctx.beginPath();
-      ctx.arc(side * -1.4, 0.4, 2.0, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
 
-  // Velvety UPPER eyelid arch ONLY + delicate outer eyelash flick!
+  // Velvety upper eyelid arch ONLY + two cute tapered outer eyelashes!
   ctx.strokeStyle = LASH_INK;
-  ctx.lineWidth = 2.4;
+  ctx.lineWidth = 2.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
   if (eyeStyle === 'sleepy') {
@@ -196,9 +216,18 @@ function drawSingleEye(ctx, side, eyeStyle, eyeColor, blink, excited) {
   } else {
     ctx.moveTo(-w, 1.5);
     ctx.bezierCurveTo(-w, hTop, w, hTop, w, 1.5);
-    const flickLift = eyeStyle === 'cat_eye' ? -8.6 : -6.6;
+    ctx.stroke();
+
+    const showDoubleLash = ['classic', 'sparkle', 'puppy_eyes', 'star_idol', 'flower_eye', 'cat_eye', 'heart'].includes(eyeStyle);
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    const flickLift = eyeStyle === 'cat_eye' ? -8.8 : -7.0;
     ctx.moveTo(side * (w - 0.8), -3.8);
-    ctx.quadraticCurveTo(side * (w + 2.2), flickLift + 1.8, side * (w + 3.0), flickLift);
+    ctx.quadraticCurveTo(side * (w + 2.2), flickLift + 1.8, side * (w + 3.2), flickLift);
+    if (showDoubleLash) {
+      ctx.moveTo(side * (w - 0.2), -0.8);
+      ctx.quadraticCurveTo(side * (w + 2.6), -1.8, side * (w + 3.3), -3.2);
+    }
   }
   ctx.stroke();
 
@@ -214,13 +243,33 @@ function drawExpressionMouth(ctx, exprId, mood) {
 
   const e = mood === 'excited' ? 'big_grin' : mood === 'surprised' ? 'surprised_o' : exprId || 'smile';
   if (e === 'big_grin' || e === 'cheery_laugh') {
-    ctx.fillStyle = '#E8756C';
-    ctx.beginPath();
-    ctx.moveTo(-9.0, 20.5);
-    ctx.quadraticCurveTo(0, 18.8, 9.0, 20.5);
-    ctx.quadraticCurveTo(0, 30.2, -9.0, 20.5);
-    ctx.closePath();
+    // Plush joyful open smile matching icon-512.png!
+    const traceMouth = () => {
+      ctx.beginPath();
+      ctx.moveTo(-9.2, 20.2);
+      ctx.quadraticCurveTo(0, 18.4, 9.2, 20.2);
+      ctx.quadraticCurveTo(0, 31.2, -9.2, 20.2);
+      ctx.closePath();
+    };
+    const mg = ctx.createLinearGradient(0, 19, 0, 30);
+    mg.addColorStop(0, '#9E3838');
+    mg.addColorStop(0.55, '#C94C4C');
+    mg.addColorStop(1, '#E86F66');
+    ctx.fillStyle = mg;
+    traceMouth();
     ctx.fill();
+    // Tiny cute warm-pink tongue highlight (clipped inside smile, WITHOUT stroking the tongue!)
+    ctx.save();
+    traceMouth();
+    ctx.clip();
+    ctx.fillStyle = '#F58F8E';
+    ctx.beginPath();
+    ctx.ellipse(0, 27.6, 5.8, 4.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(110, 42, 34, 0.58)';
+    ctx.lineWidth = 1.6;
+    traceMouth();
     ctx.stroke();
   } else if (e === 'cat_mouth') {
     ctx.beginPath();
@@ -358,30 +407,41 @@ function drawHeadFrontContent(ctx, avatar, anim = {}) {
     ctx.fill();
   }
 
-  // Sculpted 3D clay head (y=-36..+34, w=76)
-  const headGrad = ctx.createRadialGradient(-9, -15, 6, 0, 3, 44);
+  // Sculpted 3D porcelain-peach clay head (matches icon-512.png!)
+  const headGrad = ctx.createRadialGradient(-10, -16, 6, 0, 2, 46);
   headGrad.addColorStop(0, SKIN_HIGHLIGHT);
-  headGrad.addColorStop(0.64, SKIN);
+  headGrad.addColorStop(0.58, SKIN);
   headGrad.addColorStop(1, SKIN_SHADE);
   ctx.fillStyle = headGrad;
   ctx.strokeStyle = SKIN_RIM;
-  ctx.lineWidth = 1.1;
+  ctx.lineWidth = 1.05;
   drawHeadPath(ctx);
   ctx.fill();
+  // Subtle warm bounced sunlight along lower chin curve
+  ctx.save();
+  drawHeadPath(ctx);
+  ctx.clip();
+  const bounceG = ctx.createRadialGradient(0, 33, 2, 0, 30, 28);
+  bounceG.addColorStop(0, SKIN_BOUNCE);
+  bounceG.addColorStop(1, 'rgba(255,224,188,0)');
+  ctx.fillStyle = bounceG;
+  ctx.fillRect(-38, 12, 76, 26);
+  ctx.restore();
+  drawHeadPath(ctx);
   ctx.stroke();
 
   if (acc && acc.style === 'custom_mask') {
     drawCustomFullFaceMask(ctx, avatar.customMaskData);
   } else {
-    // Feathered peach-pink blush placed low (x=±23, y=+17)
+    // Lush feathered rosy-peach blush placed low (x=±23, y=+17)
     for (const sx of [-1, 1]) {
-      const bg = ctx.createRadialGradient(sx * 23, 17, 1, sx * 23, 17, 11.5);
-      bg.addColorStop(0, 'rgba(255, 138, 120, 0.44)');
-      bg.addColorStop(0.6, 'rgba(255, 138, 120, 0.14)');
-      bg.addColorStop(1, 'rgba(255, 138, 120, 0)');
+      const bg = ctx.createRadialGradient(sx * 23, 17, 1, sx * 23, 17, 12.2);
+      bg.addColorStop(0, 'rgba(255, 128, 108, 0.52)');
+      bg.addColorStop(0.58, 'rgba(255, 128, 108, 0.18)');
+      bg.addColorStop(1, 'rgba(255, 128, 108, 0)');
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.ellipse(sx * 23, 17, 11.5, 7.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx * 23, 17, 12.2, 7.6, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -390,18 +450,23 @@ function drawHeadFrontContent(ctx, avatar, anim = {}) {
     drawSingleEye(ctx, -1, eyeStyle, eyeColor, blink, excited);
     drawSingleEye(ctx, 1, eyeStyle, eyeColor, blink, excited);
 
-    // Dainty soft-salmon pill nose (rx=3.6, ry=2.2, y=+15.2, #E98B68)
-    ctx.fillStyle = 'rgba(176, 98, 66, 0.14)';
+    // Sculpted 3D warm-peach button nose (#F2926E radial + #FFE0CC specular + soft cast shadow!)
+    ctx.fillStyle = 'rgba(155, 84, 52, 0.22)';
     ctx.beginPath();
-    ctx.ellipse(0, 16.4, 3.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 16.9, 3.9, 1.7, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#E98B68';
+    const ng = ctx.createRadialGradient(-1.2, 14.3, 0.6, 0, 15.2, 4.4);
+    ng.addColorStop(0, '#FFE0CC');
+    ng.addColorStop(0.35, '#F7A484');
+    ng.addColorStop(0.78, '#F2926E');
+    ng.addColorStop(1, '#CC6947');
+    ctx.fillStyle = ng;
     ctx.beginPath();
-    ctx.ellipse(0, 15.2, 3.6, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 15.2, 3.8, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    ctx.fillStyle = 'rgba(255, 245, 235, 0.72)';
     ctx.beginPath();
-    ctx.ellipse(-1.0, 14.5, 1.4, 0.7, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(-1.1, 14.2, 1.5, 0.75, -0.25, 0, Math.PI * 2);
     ctx.fill();
 
     drawExpressionMouth(ctx, expr, mood);

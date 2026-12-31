@@ -748,9 +748,9 @@ h1, h2, h3, .font-display {
   align-items: center;
   gap: 8px;
   background:
-    radial-gradient(circle at 50% 34%, #ffffff 0%, #fff4dc 55%, #f0e0bf 100%);
+    radial-gradient(circle at 50% 24%, #ffffff 0%, #e7f6ff 42%, #fff3d6 84%, #f4e2bc 100%);
   position: relative;
-  border: 1.5px solid rgba(208, 174, 122, 0.42);
+  border: 1.5px solid rgba(182, 198, 212, 0.45);
 }
 
 .avatar-preview-canvas {
@@ -792,11 +792,11 @@ h1, h2, h3, .font-display {
   width: 72px;
   height: 62px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 42%, #fffcf5, #f5e9d3);
+  background: radial-gradient(circle at 50% 34%, #ffffff 0%, #eef8ff 48%, #f8ebd0 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1px solid rgba(212, 188, 146, 0.3);
 }
 
 .eye-color-row {

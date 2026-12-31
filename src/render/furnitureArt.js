@@ -254,8 +254,12 @@ export function drawFurnitureSprite(ctx, meta, px, py, pw, ph, time = 0) {
 
   const icon = meta.icon;
   if (icon === 'plant') {
-    // Terracotta pot + leafy plant + tiny bloom
-    ctx.fillStyle = '#D97B4A';
+    // Plush 3D terracotta pot + multi-stop sunlit leaves + radiant flower
+    const potG = ctx.createLinearGradient(cx - u * 0.2, 0, cx + u * 0.2, 0);
+    potG.addColorStop(0, '#F5A06E');
+    potG.addColorStop(0.5, '#D97B4A');
+    potG.addColorStop(1, '#A6542B');
+    ctx.fillStyle = potG;
     ctx.beginPath();
     ctx.moveTo(cx - u * 0.2, cy + u * 0.08);
     ctx.lineTo(cx + u * 0.2, cy + u * 0.08);
@@ -263,15 +267,19 @@ export function drawFurnitureSprite(ctx, meta, px, py, pw, ph, time = 0) {
     ctx.lineTo(cx - u * 0.14, cy + u * 0.36);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#E89262';
+    ctx.fillStyle = '#F29D6C';
     ctx.beginPath();
     ctx.roundRect(cx - u * 0.23, cy + u * 0.02, u * 0.46, u * 0.1, 4);
     ctx.fill();
-    ctx.fillStyle = '#5EB84C';
     for (const [dx, dy, ang] of [[-0.18, -0.1, -0.6], [0.18, -0.1, 0.6], [0, -0.22, 0], [-0.1, -0.18, -0.28], [0.1, -0.18, 0.28]]) {
       ctx.save();
       ctx.translate(cx + dx * u, cy + dy * u);
       ctx.rotate(ang);
+      const lg = ctx.createRadialGradient(-u * 0.04, -u * 0.06, 1, 0, 0, u * 0.24);
+      lg.addColorStop(0, '#A4E878');
+      lg.addColorStop(0.55, '#5EB84C');
+      lg.addColorStop(1, '#3A8234');
+      ctx.fillStyle = lg;
       ctx.beginPath();
       ctx.ellipse(0, 0, u * 0.14, u * 0.22, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -279,30 +287,34 @@ export function drawFurnitureSprite(ctx, meta, px, py, pw, ph, time = 0) {
     }
     ctx.fillStyle = '#FF7E95';
     ctx.beginPath();
-    ctx.arc(cx + u * 0.06, cy - u * 0.22, u * 0.08, 0, Math.PI * 2);
+    ctx.arc(cx + u * 0.06, cy - u * 0.22, u * 0.085, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#FFE066';
+    ctx.fillStyle = '#FFE475';
     ctx.beginPath();
-    ctx.arc(cx + u * 0.06, cy - u * 0.22, u * 0.035, 0, Math.PI * 2);
+    ctx.arc(cx + u * 0.06, cy - u * 0.22, u * 0.038, 0, Math.PI * 2);
     ctx.fill();
   } else if (icon === 'bear' || icon === 'cushion') {
-    // Cozy round cushion + cute plush bear / puppy face
-    ctx.fillStyle = meta.color;
+    // Plush 3D rounded cushion + warm clay bear/puppy face
+    const cG = ctx.createRadialGradient(cx - u * 0.14, cy + u * 0.02, 2, cx, cy + u * 0.12, u * 0.44);
+    cG.addColorStop(0, '#FFFFFF');
+    cG.addColorStop(0.28, meta.color);
+    cG.addColorStop(1, meta.stroke);
+    ctx.fillStyle = cG;
     ctx.beginPath();
     ctx.ellipse(cx, cy + u * 0.12, u * 0.4, u * 0.28, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.beginPath();
-    ctx.ellipse(cx - u * 0.1, cy + u * 0.06, u * 0.2, u * 0.12, 0, 0, Math.PI * 2);
-    ctx.fill();
     if (icon === 'bear') {
-      ctx.fillStyle = '#9E683E';
+      const bG = ctx.createRadialGradient(cx - u * 0.08, cy - u * 0.1, 1, cx, cy - u * 0.02, u * 0.26);
+      bG.addColorStop(0, '#C99062');
+      bG.addColorStop(0.6, '#9E683E');
+      bG.addColorStop(1, '#704424');
+      ctx.fillStyle = bG;
       ctx.beginPath();
       ctx.arc(cx - u * 0.16, cy - u * 0.18, u * 0.1, 0, Math.PI * 2);
       ctx.arc(cx + u * 0.16, cy - u * 0.18, u * 0.1, 0, Math.PI * 2);
       ctx.arc(cx, cy - u * 0.02, u * 0.22, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FFE4C4';
+      ctx.fillStyle = '#FFF0D8';
       ctx.beginPath();
       ctx.ellipse(cx, cy + u * 0.04, u * 0.1, u * 0.07, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -324,20 +336,23 @@ export function drawFurnitureSprite(ctx, meta, px, py, pw, ph, time = 0) {
       ctx.fill();
     }
   } else if (icon === 'lamp') {
-    // Glowing warm star floor lamp
-    const glow = ctx.createRadialGradient(cx, cy - u * 0.18, 2, cx, cy - u * 0.18, u * 0.44);
-    glow.addColorStop(0, 'rgba(255, 240, 150, 0.72)');
+    const glow = ctx.createRadialGradient(cx, cy - u * 0.18, 2, cx, cy - u * 0.18, u * 0.48);
+    glow.addColorStop(0, 'rgba(255, 246, 178, 0.82)');
     glow.addColorStop(1, 'rgba(255, 240, 150, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy - u * 0.18, u * 0.44, 0, Math.PI * 2);
+    ctx.arc(cx, cy - u * 0.18, u * 0.48, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#9E6E3B';
     ctx.fillRect(cx - u * 0.04, cy - u * 0.02, u * 0.08, u * 0.34);
     ctx.beginPath();
     ctx.ellipse(cx, cy + u * 0.32, u * 0.16, u * 0.07, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#FFE05C';
+    const bulbG = ctx.createRadialGradient(cx - u * 0.06, cy - u * 0.24, 2, cx, cy - u * 0.18, u * 0.24);
+    bulbG.addColorStop(0, '#FFFFFF');
+    bulbG.addColorStop(0.45, '#FFE875');
+    bulbG.addColorStop(1, '#E59F22');
+    ctx.fillStyle = bulbG;
     ctx.beginPath();
     ctx.arc(cx, cy - u * 0.18, u * 0.22, 0, Math.PI * 2);
     ctx.fill();
@@ -773,13 +788,31 @@ export function drawRoomScene(canvas, profile, gridSize, options = {}) {
   // Back wall + sunlit window (fixed missing x, y args!)
   drawRoomWallpaper(ctx, 0, 0, w, wallH, profile.wallpaper || 'cream_wall', time, true);
 
-  // Warm wooden side border around floor
-  ctx.fillStyle = '#B89262';
+  // Warm beveled wooden room frame around floor (matches icon-512.png clay warmth!)
+  const frameG = ctx.createLinearGradient(0, floorY, 0, floorY + floorSize);
+  frameG.addColorStop(0, '#CFA774');
+  frameG.addColorStop(1, '#A67A4B');
+  ctx.fillStyle = frameG;
   ctx.beginPath();
-  ctx.roundRect(floorX - 5, floorY - 1, floorSize + 10, floorSize + 8, [0, 0, 14, 14]);
+  ctx.roundRect(floorX - 5, floorY - 1, floorSize + 10, floorSize + 8, [0, 0, 15, 15]);
   ctx.fill();
 
   drawRoomFlooring(ctx, floorX, floorY, floorSize, gridSize, profile.flooring || 'wood_floor');
+
+  // Soft golden sunlight beam spilling diagonally from window onto floor!
+  ctx.save();
+  const sunBeam = ctx.createLinearGradient(w * 0.5, floorY, w * 0.62, floorY + floorSize * 0.52);
+  sunBeam.addColorStop(0, 'rgba(255, 250, 214, 0.30)');
+  sunBeam.addColorStop(1, 'rgba(255, 250, 214, 0)');
+  ctx.fillStyle = sunBeam;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.5 - 26, floorY);
+  ctx.lineTo(w * 0.5 + 26, floorY);
+  ctx.lineTo(w * 0.5 + 78, floorY + floorSize * 0.55);
+  ctx.lineTo(w * 0.5 - 4, floorY + floorSize * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
   // Subtle tile highlight when hovering / selecting a placement target
   if (options.highlightCells) {
