@@ -176,6 +176,20 @@ assert.deepEqual(readPngDims(path.join(ROOT, 'assets/icon-192.png')), { w: 192, 
 assert.deepEqual(readPngDims(path.join(ROOT, 'assets/icon-512.png')), { w: 512, h: 512 });
 assert.deepEqual(readPngDims(path.join(ROOT, 'assets/apple-touch-icon.png')), { w: 180, h: 180 });
 
+// Verify all 44+ custom 3D clay WebP sprites exist and are non-empty
+for (const f of FURNITURE) {
+  const sp = path.join(ROOT, 'assets/sprites', `furn_${f.id}.webp`);
+  assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing furniture sprite: ${sp}`);
+}
+for (let t = 0; t < HOUSE_TIERS.length; t++) {
+  const sp = path.join(ROOT, 'assets/sprites', `house_${t}.webp`);
+  assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing house sprite: ${sp}`);
+}
+for (const p of ['quiz_box_gold', 'quiz_box_bluff', 'coin_star', 'gift_box', 'car_toy', 'hurdle_low', 'barrier_high', 'tree_apple', 'tree_pine']) {
+  const sp = path.join(ROOT, 'assets/sprites', `prop_${p}.webp`);
+  assert.ok(fs.existsSync(sp) && fs.statSync(sp).size > 500, `Missing prop sprite: ${sp}`);
+}
+
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
 assert.equal(manifest.start_url, './');
 assert.equal(manifest.scope, './');

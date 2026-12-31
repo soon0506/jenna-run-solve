@@ -550,29 +550,45 @@ export function drawAvatarBack(ctx, x, y, scale, avatar = {}, runState = {}) {
   ctx.translate(0, bob);
 
   if (lookBack) {
-    // Mario-Kart Style Look-Back / 만세 Celebration Pose!
-    drawBackProps(ctx, acc, 0, true);
+    // Full-body joyful turn toward camera (ZERO owl-neck! Both body & head face front cleanly!)
+    // - Quiz solved (celebrate): joyful front-facing 만세 with BOTH arms raised & orbiting stars!
+    // - Mid-air jump: joyful front-facing leap with one hand raised like the app icon!
+    const frontArmL = celebrate ? 0 : 0.22;
+    const frontArmR = celebrate ? 0 : -1.55;
+    const hopOffset = celebrate ? Math.abs(Math.sin((runState.time || 0) * 8)) * -10 : 0;
+
+    ctx.save();
+    ctx.translate(0, hopOffset);
+    drawBackProps(ctx, acc, 0, false);
     drawWigBack(ctx, wig, avatar.hairColor || 'brown', 0, false);
-    drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR, celebrate }, avatar.customTeeData);
+    drawNaturalBodyAndOutfit(
+      ctx,
+      outfit,
+      false,
+      { legL, legR, armL: frontArmL, armR: frontArmR, celebrate, hasBackpack: acc && acc.style === 'backpack' },
+      avatar.customTeeData
+    );
 
     ctx.fillStyle = SKIN_SHADE;
     ctx.fillRect(-5.5, 31, 11, 11);
 
     ctx.save();
-    ctx.rotate(celebrate ? Math.sin((runState.time || 0) * 10) * 0.11 : -0.08);
+    ctx.rotate(celebrate ? Math.sin((runState.time || 0) * 9) * 0.08 : -0.05);
     drawHeadFrontContent(ctx, avatar, { mood: celebrate ? 'excited' : 'happy' });
     ctx.restore();
 
     if (celebrate) {
       const t = runState.time || 0;
-      ctx.fillStyle = '#FFE066';
+      const starCols = ['#FFE066', '#FF9AC8', '#8CE8FF', '#FFFCE0'];
       for (let i = 0; i < 4; i++) {
         const ang = t * 5 + (i * Math.PI) / 2;
+        ctx.fillStyle = starCols[i];
         ctx.beginPath();
-        ctx.arc(Math.cos(ang) * 52, -20 + Math.sin(ang) * 18, 5.2, 0, Math.PI * 2);
+        ctx.arc(Math.cos(ang) * 52, -16 + Math.sin(ang) * 20, 5.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
+    ctx.restore();
   } else {
     drawNaturalBodyAndOutfit(ctx, outfit, true, { legL, legR, armL, armR }, avatar.customTeeData);
 

@@ -30,6 +30,7 @@ import {
 } from '../data/catalog.js';
 import { computeRoomCoziness } from '../data/houseCatalog.js';
 import { drawHouseExterior, getFurnitureBadgeGlyph } from '../render/houseRenderer.js';
+import { getSprite, onSpriteLoad } from '../render/spriteAtlas.js';
 import {
   drawRoomScene,
   drawFurnitureThumbnail,
@@ -101,8 +102,22 @@ export function renderHouseView(container) {
 
   const extCanvas = container.querySelector('#house-ext-canvas');
   if (extCanvas) {
-    const { ctx } = setupRetinaCanvas(extCanvas, 112, 96);
-    drawHouseExterior(ctx, 56, 54, 0.68, profile.houseTier, 0);
+    const paintHouseExt = () => {
+      if (!extCanvas.isConnected) return;
+      const { ctx } = setupRetinaCanvas(extCanvas, 112, 96);
+      ctx.clearRect(0, 0, 112, 96);
+      drawHouseExterior(ctx, 56, 54, 0.64, profile.houseTier, 0);
+    };
+    paintHouseExt();
+    const hKey = `house_${Math.max(0, Math.min(4, profile.houseTier || 0))}`;
+    if (!getSprite(hKey)) {
+      const off = onSpriteLoad((k) => {
+        if (k === hKey) {
+          paintHouseExt();
+          off();
+        }
+      });
+    }
   }
 
   container.querySelector('#btn-house-upgrade')?.addEventListener('click', () => {

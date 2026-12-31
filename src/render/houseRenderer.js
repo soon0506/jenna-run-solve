@@ -1,5 +1,7 @@
-// Soft 3D Clay Storybook House Exteriors (v6 — matches icon-512.png tone!)
+// Soft 3D Clay Storybook House Exteriors (v7 — custom 3D clay sprites with graceful fallback!)
 // 5 Tiers: Tent -> Log Cabin -> 2-Story House -> Grand Mansion -> Sky Kingdom Castle
+
+import { getSprite } from './spriteAtlas.js';
 
 const SOFT_RIM = 'rgba(116, 74, 38, 0.32)';
 
@@ -53,6 +55,22 @@ export function drawHouseExterior(ctx, x, y, scale, tier = 0, time = 0) {
   ctx.beginPath();
   ctx.ellipse(0, 56, 76, 15, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Custom 3D clay house sprite (v7!)
+  const clampedTier = Math.max(0, Math.min(4, Number(tier) || 0));
+  const sprite = getSprite(`house_${clampedTier}`);
+  if (sprite) {
+    const iw = sprite.naturalWidth || 1;
+    const ih = sprite.naturalHeight || 1;
+    const maxW = clampedTier >= 3 ? 168 : 152;
+    const maxH = clampedTier >= 3 ? 156 : 138;
+    const sc = Math.min(maxW / iw, maxH / ih);
+    const dw = iw * sc;
+    const dh = ih * sc;
+    ctx.drawImage(sprite, -dw / 2, 58 - dh, dw, dh);
+    ctx.restore();
+    return;
+  }
 
   ctx.lineWidth = 2.0;
   ctx.strokeStyle = SOFT_RIM;

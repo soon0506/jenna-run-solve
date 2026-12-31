@@ -2,6 +2,13 @@
 // All 10 Biome Clusters with warm sunlit gradients, soft ambient occlusion, glossy specular pops & NO harsh dark outlines.
 
 import { CAR_COLORS, BOX_RIBBONS } from '../engine/coopCodes.js';
+import { getSprite, preloadCoreSprites } from './spriteAtlas.js';
+
+preloadCoreSprites([
+  'prop_quiz_box_gold', 'prop_quiz_box_bluff', 'prop_coin_star',
+  'prop_gift_box', 'prop_car_toy', 'prop_hurdle_low',
+  'prop_barrier_high', 'prop_tree_apple', 'prop_tree_pine'
+]);
 
 function mixHex(hex, amt) {
   if (!hex || !hex.startsWith('#') || hex.length !== 7) return hex;
@@ -316,6 +323,15 @@ export function drawSideProp(ctx, p, theme, side, accent) {
     ctx.arc(0, -86, 20, 0, Math.PI * 2);
     ctx.fill();
   } else if (theme === 'snow') {
+    const pineSp = getSprite('prop_tree_pine');
+    if (pineSp) {
+      const sc = 104 / Math.max(pineSp.naturalWidth, pineSp.naturalHeight);
+      const dw = pineSp.naturalWidth * sc;
+      const dh = pineSp.naturalHeight * sc;
+      ctx.drawImage(pineSp, -dw / 2, 4 - dh, dw, dh);
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle = '#8C6242';
     ctx.beginPath();
     ctx.roundRect(-6, -24, 12, 24, 3);
@@ -332,6 +348,17 @@ export function drawSideProp(ctx, p, theme, side, accent) {
     ctx.moveTo(0, -96); ctx.lineTo(14, -62); ctx.lineTo(-14, -62); ctx.closePath();
     ctx.fill();
   } else {
+    if (theme === 'park' || theme === 'forest' || theme === 'time') {
+      const treeSp = getSprite('prop_tree_apple');
+      if (treeSp) {
+        const sc = 108 / Math.max(treeSp.naturalWidth, treeSp.naturalHeight);
+        const dw = treeSp.naturalWidth * sc;
+        const dh = treeSp.naturalHeight * sc;
+        ctx.drawImage(treeSp, -dw / 2, 4 - dh, dw, dh);
+        ctx.restore();
+        return;
+      }
+    }
     // Plush 3D clay storybook tree (sunlit upper-left canopy + rich shaded underside!)
     const trG = ctx.createLinearGradient(-7, 0, 7, 0);
     trG.addColorStop(0, '#B58052');
@@ -378,13 +405,21 @@ export function drawSideProp(ctx, p, theme, side, accent) {
 export function drawCoin(ctx, p, time) {
   const s = p.scale;
   const r = Math.max(2.2, 16.5 * s);
-  const spinX = 0.68 + Math.abs(Math.sin(time * 4.5 + p.phase)) * 0.32;
+  const spinX = 0.72 + Math.abs(Math.sin(time * 4.5 + p.phase)) * 0.28;
 
   ctx.save();
-  ctx.translate(p.x, p.y - r * 0.65);
+  ctx.translate(p.x, p.y - r * 0.75);
   ctx.scale(spinX, 1);
 
-  // Plush 3D beveled golden coin
+  const coinSp = getSprite('prop_coin_star');
+  if (coinSp) {
+    const d = r * 2.35;
+    ctx.drawImage(coinSp, -d / 2, -d / 2, d, d);
+    ctx.restore();
+    return;
+  }
+
+  // Plush 3D beveled golden coin fallback
   const cg = ctx.createRadialGradient(-r * 0.32, -r * 0.32, r * 0.1, 0, 0, r * 1.15);
   cg.addColorStop(0, '#FFF8B8');
   cg.addColorStop(0.45, '#FFD642');
@@ -427,6 +462,17 @@ export function drawClimbableCar(ctx, p, entity, level) {
   ctx.beginPath();
   ctx.ellipse(0, 3 * s, w * 0.6, 8.5 * s, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  const carSp = !coopMeta && entity.hasRamp ? getSprite('prop_car_toy') : null;
+  if (carSp) {
+    const targetW = 104 * s;
+    const sc = targetW / (carSp.naturalWidth || 1);
+    const dw = carSp.naturalWidth * sc;
+    const dh = carSp.naturalHeight * sc;
+    ctx.drawImage(carSp, -dw / 2, 14 * s - dh, dw, dh);
+    ctx.restore();
+    return;
+  }
 
   // Plush rounded tires
   ctx.fillStyle = '#3B3438';
@@ -536,6 +582,17 @@ export function drawLowObstacle(ctx, p, level) {
   ctx.ellipse(0, 2 * s, w * 0.55, 6 * s, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  const hurdleSp = getSprite('prop_hurdle_low');
+  if (hurdleSp) {
+    const targetW = 68 * s;
+    const sc = targetW / (hurdleSp.naturalWidth || 1);
+    const dw = hurdleSp.naturalWidth * sc;
+    const dh = hurdleSp.naturalHeight * sc;
+    ctx.drawImage(hurdleSp, -dw / 2, 4 * s - dh, dw, dh);
+    ctx.restore();
+    return;
+  }
+
   ctx.fillStyle = '#755844';
   ctx.beginPath();
   ctx.roundRect(-w * 0.42, -h, 7 * s, h, 3 * s);
@@ -587,6 +644,17 @@ export function drawHighBarrier(ctx, p) {
   ctx.save();
   ctx.translate(p.x, p.y);
 
+  const barSp = getSprite('prop_barrier_high');
+  if (barSp) {
+    const targetW = 84 * s;
+    const sc = targetW / (barSp.naturalWidth || 1);
+    const dw = barSp.naturalWidth * sc;
+    const dh = barSp.naturalHeight * sc;
+    ctx.drawImage(barSp, -dw / 2, 4 * s - dh, dw, dh);
+    ctx.restore();
+    return;
+  }
+
   ctx.fillStyle = '#8C6B52';
   ctx.beginPath();
   ctx.roundRect(-w * 0.48, -clearH - boardH, 7.5 * s, clearH + boardH, 3 * s);
@@ -632,6 +700,30 @@ export function drawQuizBox(ctx, p, entity, time) {
   ctx.beginPath();
   ctx.arc(0, 0, size * 0.92, 0, Math.PI * 2);
   ctx.fill();
+
+  const boxSp = getSprite(isBluff ? 'prop_quiz_box_bluff' : 'prop_quiz_box_gold');
+  if (boxSp) {
+    const d = size * 1.24;
+    ctx.drawImage(boxSp, -d / 2, -d / 2, d, d);
+    if (ribbon) {
+      ctx.fillStyle = ribbon.color;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(1.2, 2 * s);
+      ctx.beginPath();
+      ctx.arc(size * 0.42, -size * 0.42, size * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    if (size > 14) {
+      const spCols = ['#FFFCE0', '#8CE8FF', '#FF9AC8'];
+      for (let i = 0; i < 3; i++) {
+        const ang = time * 2.4 + (i * Math.PI * 2) / 3;
+        drawFourPointStar(ctx, Math.cos(ang) * size * 0.72, Math.sin(ang) * size * 0.52, 4.8 * s, spCols[i]);
+      }
+    }
+    ctx.restore();
+    return;
+  }
 
   const rad = 10 * s;
   // Gleaming 3D glossy golden rounded cube (matches icon-512.png!)

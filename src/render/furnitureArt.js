@@ -4,6 +4,7 @@
 
 import { WALLPAPERS, FLOORINGS, FURNITURE, getPlacedCells } from '../data/catalog.js';
 import { drawAvatarFront } from './avatarRenderer.js';
+import { getSprite, onSpriteLoad } from './spriteAtlas.js';
 
 export function getWallpaperMeta(id) {
   return WALLPAPERS.find((w) => w.id === id) || WALLPAPERS[0];
@@ -247,10 +248,36 @@ export function drawFurnitureSprite(ctx, meta, px, py, pw, ph, time = 0) {
 
   ctx.save();
   // Soft contact shadow underneath every furniture piece!
-  ctx.fillStyle = 'rgba(60, 40, 22, 0.18)';
+  ctx.fillStyle = 'rgba(60, 40, 22, 0.20)';
   ctx.beginPath();
-  ctx.ellipse(cx, py + ph - u * 0.1, pw * 0.42, Math.max(5, u * 0.14), 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, py + ph - u * 0.08, pw * 0.40, Math.max(5, u * 0.14), 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Custom 3D clay miniature sprite (v7!)
+  const sprite = getSprite(`furn_${meta.id}`);
+  if (sprite) {
+    if (meta.icon === 'lamp' || meta.icon === 'fireplace') {
+      const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(pw, ph) * 0.56);
+      glow.addColorStop(0, meta.icon === 'lamp' ? 'rgba(255, 244, 150, 0.45)' : 'rgba(255, 160, 82, 0.35)');
+      glow.addColorStop(1, 'rgba(255, 244, 150, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(pw, ph) * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const padX = pw * 0.04;
+    const padY = ph * 0.04;
+    const availW = pw - padX * 2;
+    const availH = ph - padY * 2;
+    const iw = sprite.naturalWidth || 1;
+    const ih = sprite.naturalHeight || 1;
+    const sc = Math.min(availW / iw, availH / ih) * 1.06;
+    const dw = iw * sc;
+    const dh = ih * sc;
+    ctx.drawImage(sprite, cx - dw / 2, py + ph - dh - u * 0.06, dw, dh);
+    ctx.restore();
+    return;
+  }
 
   const icon = meta.icon;
   if (icon === 'plant') {
@@ -757,18 +784,42 @@ export function drawFurnitureThumbnail(canvas, meta) {
     canvas.style.width = `${cssW}px`;
     canvas.style.height = `${cssH}px`;
   }
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cssW, cssH);
-  const maxX = Math.max(...meta.cells.map((c) => c[0])) + 1;
-  const maxY = Math.max(...meta.cells.map((c) => c[1])) + 1;
-  const pad = 4;
-  const availW = cssW - pad * 2;
-  const availH = cssH - pad * 2;
-  const ratio = Math.min(availW / maxX, availH / maxY);
-  const drawW = maxX * ratio;
-  const drawH = maxY * ratio;
-  drawFurnitureSprite(ctx, meta, (cssW - drawW) / 2, (cssH - drawH) / 2, drawW, drawH, 0);
+  const paint = () => {
+    if (!canvas.isConnected && typeof document !== 'undefined') return;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    const sprite = getSprite(`furn_${meta.id}`);
+    if (sprite) {
+      const pad = 2;
+      const iw = sprite.naturalWidth || 1;
+      const ih = sprite.naturalHeight || 1;
+      const sc = Math.min((cssW - pad * 2) / iw, (cssH - pad * 2) / ih);
+      const dw = iw * sc;
+      const dh = ih * sc;
+      ctx.drawImage(sprite, (cssW - dw) / 2, (cssH - dh) / 2, dw, dh);
+      return;
+    }
+    const maxX = Math.max(...meta.cells.map((c) => c[0])) + 1;
+    const maxY = Math.max(...meta.cells.map((c) => c[1])) + 1;
+    const pad = 4;
+    const availW = cssW - pad * 2;
+    const availH = cssH - pad * 2;
+    const ratio = Math.min(availW / maxX, availH / maxY);
+    const drawW = maxX * ratio;
+    const drawH = maxY * ratio;
+    drawFurnitureSprite(ctx, meta, (cssW - drawW) / 2, (cssH - drawH) / 2, drawW, drawH, 0);
+  };
+  paint();
+  const key = `furn_${meta.id}`;
+  if (!getSprite(key)) {
+    const off = onSpriteLoad((loadedKey) => {
+      if (loadedKey === key) {
+        paint();
+        off();
+      }
+    });
+  }
 }
 
 export function drawRoomScene(canvas, profile, gridSize, options = {}) {
