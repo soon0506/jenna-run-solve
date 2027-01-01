@@ -1,7 +1,6 @@
-// 3D Clay Chibi Doll Bodies (v12 — Unified 3D Clay Torso Core + Independent Articulated Limbs Across All Views)
-// - Preserves 100% of all 9 body_*.webp 3D clay fabric folds, 34-color tinting & custom_tee multiply chest art
-// - Extracts a clean feathered 3D Clay Torso Core per outfit (cached) and pairs it with independently rigged
-//   3D clay arms, hands (open / fist / peace V-sign), legs & chunky shoes everywhere (hub, closet, room & gameplay)!
+// 3D Clay Chibi Doll Bodies (v13 — Unified Full Studio-Grade 3D Clay Body Across All Views)
+// - Uses full studio-grade 3D clay body_*.webp (3D clay hands, sneakers, fabric folds, 34-color tinting & custom_tee multiply)
+//   consistently across EVERY screen (Hub, Closet, Room, Profile & Gameplay) with zero flicker and zero 2D vector limbs!
 
 import { getSprite, preloadCoreSprites } from './spriteAtlas.js';
 
@@ -741,84 +740,25 @@ export function drawNaturalBodyAndOutfit(ctx, outfit, isRear = false, anim = {},
 
   const spec = resolveBodySpriteSpec(outfit);
 
-  // === UNIFIED ARTICULATED 3D CLAY TORSO CORE + INDEPENDENT RIGGED LIMBS (All Views & States) ===
-  const torsoCore = getTorsoCoreSprite(spec.key, spec.tint);
-  if (torsoCore) {
-    // Build joint targets from explicit rig OR running/idle motion
-    const leftArmJoint = rig?.armL || {
-      shoulder: celebrate ? 2.28 : (isRear ? 0.42 : 0.48) + swingL * 0.65,
-      elbow: celebrate ? -0.18 : Math.max(-0.45, -swingL * 0.4),
-      hand: 'open'
-    };
-    const rightArmJoint = rig?.armR || {
-      shoulder: celebrate ? -2.28 : (isRear ? -0.42 : -0.48) - swingR * 0.65,
-      elbow: celebrate ? 0.18 : Math.min(0.45, swingR * 0.4),
-      hand: 'open'
-    };
-    const leftLegJoint = rig?.legL || {
-      hip: stepL * 0.42,
-      knee: Math.max(0, -stepL * 0.55)
-    };
-    const rightLegJoint = rig?.legR || {
-      hip: stepR * 0.42,
-      knee: Math.max(0, -stepR * 0.55)
-    };
-
-    const farSide = bodyYaw > 0.08 ? -1 : bodyYaw < -0.08 ? 1 : 0;
-    const nearSide = farSide ? -farSide : 0;
-
+  // === UNIFIED FULL STUDIO-GRADE 3D CLAY BODY SPRITE (100% Consistent Across All Views & States) ===
+  const bodyImg = getTintedBodySprite(spec.key, spec.tint);
+  if (bodyImg) {
     ctx.save();
-    const torsoTilt = rig?.torsoTilt ?? ((stepL - stepR) * 0.032);
-    ctx.translate(0, 72);
-    ctx.rotate(torsoTilt);
-    ctx.translate(0, -72);
+    // Lively stride tilt & subtle squash/stretch during running/celebrating/poses; calm & crisp when idle
+    const strideTilt = rig?.torsoTilt ?? (celebrate ? Math.sin((anim.time || 0) * 10) * 0.06 : (stepL - stepR) * 0.032);
+    const bounceSq = Math.abs(stepL) * 0.028;
+    const yawScaleX = 1 - Math.abs(bodyYaw) * 0.08;
+    ctx.translate(bodyYaw * 2.5, 82);
+    ctx.rotate(strideTilt);
+    ctx.scale((1 + bounceSq) * yawScaleX, 1 - bounceSq);
+    ctx.translate(0, -82);
 
-    // 1) Far-side limbs BEHIND torso core (with 3/4 perspective scale & warm ambient depth shade)
-    if (farSide !== 0) {
-      drawArticulatedLeg(ctx, farSide, farSide === -1 ? leftLegJoint : rightLegJoint, outfit, isDress, bodyYaw, 0.91, 0.15);
-      drawArticulatedArm(ctx, farSide, farSide === -1 ? leftArmJoint : rightArmJoint, outfit, isRear, bodyYaw, 0.91, 0.14);
-    } else {
-      drawArticulatedLeg(ctx, -1, leftLegJoint, outfit, isDress, bodyYaw, 1.0, 0);
-      drawArticulatedLeg(ctx, 1, rightLegJoint, outfit, isDress, bodyYaw, 1.0, 0);
-      if (isRear) {
-        drawArticulatedArm(ctx, -1, leftArmJoint, outfit, true, bodyYaw, 0.97, 0.05);
-        drawArticulatedArm(ctx, 1, rightArmJoint, outfit, true, bodyYaw, 0.97, 0.05);
-      }
-    }
-
-    // 2) Near-side leg behind skirt/torso (unless tucked high forward)
-    if (nearSide !== 0) {
-      const nearLegJ = nearSide === -1 ? leftLegJoint : rightLegJoint;
-      if (!nearLegJ.inFront) {
-        drawArticulatedLeg(ctx, nearSide, nearLegJ, outfit, isDress, bodyYaw, 1.04, 0);
-      }
-    }
-
-    // 3) Real 3D Clay Torso Core (100% original clay texture, 34-color tinting & custom_tee multiply!)
-    ctx.save();
-    const torsoScaleX = 1 - Math.abs(bodyYaw) * 0.10;
-    ctx.translate(bodyYaw * 3.0, 0);
-    ctx.scale(torsoScaleX, 1);
-    const iw = torsoCore.width || 1;
-    const ih = torsoCore.height || 1;
+    const iw = bodyImg.width || bodyImg.naturalWidth || 1;
+    const ih = bodyImg.height || bodyImg.naturalHeight || 1;
     const dh = 106;
     const dw = dh * (iw / ih);
-    ctx.drawImage(torsoCore, -dw / 2, 27, dw, dh);
+    ctx.drawImage(bodyImg, -dw / 2, 27, dw, dh);
     drawTorsoOverlays(ctx, outfit, spec, isRear, showBackpackStraps, customTeeData);
-    ctx.restore();
-
-    // 4) Near-side tucked leg (if inFront) + front/near arms IN FRONT of torso core!
-    if (nearSide !== 0) {
-      const nearLegJ = nearSide === -1 ? leftLegJoint : rightLegJoint;
-      if (nearLegJ.inFront) {
-        drawArticulatedLeg(ctx, nearSide, nearLegJ, outfit, isDress, bodyYaw, 1.06, 0);
-      }
-      drawArticulatedArm(ctx, nearSide, nearSide === -1 ? leftArmJoint : rightArmJoint, outfit, isRear, bodyYaw, 1.05, 0);
-    } else if (!isRear) {
-      drawArticulatedArm(ctx, -1, leftArmJoint, outfit, false, bodyYaw, 1.0, 0);
-      drawArticulatedArm(ctx, 1, rightArmJoint, outfit, false, bodyYaw, 1.0, 0);
-    }
-
     ctx.restore();
     return;
   }
