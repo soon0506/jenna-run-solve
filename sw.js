@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jenna-run-solve-v11';
+const CACHE_NAME = 'jenna-run-solve-v12';
 
 const APP_SHELL = [
   './',
